@@ -34,7 +34,7 @@ Godot 4.8, Compatibility renderer. Open `project.godot`.
 
 - `scripts/story.gd` is the script of the film, chapter by chapter; each mini-game has a file of its own.
 - `art/` holds the Python and Blender scripts that make the school, the people, the baked light, the sounds and the voices.
-- `tools/export.sh` builds the browser version into `build/web`; the published copy is in `docs/`.
+- `tools/export.sh` builds the browser version into `build/web`; the published copy is the `gh-pages` branch.
 - Tests (GUT): `godot --path . -s addons/gut/gut_cmdln.gd -gdir=res://test -gexit`. Not with `--headless`: the empty renderer reports an error of its own in the full playthrough.
 - Textures must not be VRAM-compressed: Safari's graphics process crashes on, or garbles, compressed uploads.
 
