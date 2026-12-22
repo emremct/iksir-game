@@ -1,0 +1,47 @@
+extends GutTest
+## Quick checks of rules and data. The whole story is played by test_story.gd.
+
+
+func test_every_spoken_line_has_a_recording() -> void:
+	var src := ""
+	for f in ["story", "mix_game", "draw_game", "formula_game", "stealth_game"]:
+		src += FileAccess.get_file_as_string("res://scripts/%s.gd" % f)
+	var re := RegEx.create_from_string("(?:say|remark)\\(\"([a-z]+[0-9]+)\"")
+	var n := 0
+	for m in re.search_all(src):
+		var id := m.get_string(1)
+		assert_true(Sound.lines.has(id), "text of " + id)
+		assert_true(ResourceLoader.exists("res://assets/voice/%s.ogg" % id), "voice of " + id)
+		n += 1
+	assert_gt(n, 50)
+
+
+func test_every_sound_effect_exists() -> void:
+	var re := RegEx.create_from_string("Sound\\.fx\\(\"([a-z0-9]+)\"")
+	for f in DirAccess.get_files_at("res://scripts"):
+		if f.ends_with(".gd"):
+			for m in re.search_all(FileAccess.get_file_as_string("res://scripts/" + f)):
+				assert_true(ResourceLoader.exists("res://assets/audio/%s.ogg" % m.get_string(1)), f + " " + m.get_string(1))
+
+
+func test_zones() -> void:
+	assert_eq(Look.zone_at(Vector3(0, 0, 3)), "class")
+	assert_eq(Look.zone_at(Vector3(5, 0, -1.6)), "hall")
+	assert_eq(Look.zone_at(Vector3(-9, 0, 3)), "hall")
+	assert_eq(Look.zone_at(Vector3(20, 0, 2)), "kantin")
+	assert_eq(Look.zone_at(Vector3(3, 0, 20)), "outside")
+
+
+func test_light_is_never_black_where_people_stand() -> void:
+	for p in [Vector3(-3, 0, 4), Vector3(5, 0, -1.6), Vector3(-9, 0, 1), Vector3(21, 0, 1), Vector3(23.2, 0, 0), Vector3(3, 0, 20), Vector3(1.2, 0, 10.6)]:
+		var l := Look.light_at(p)
+		assert_gt((l[0] as Vector3).y * 0.5 + (l[1] as Vector3).y, 0.05, str(p))
+
+
+func test_potion_level_is_clamped() -> void:
+	var p := Potion.new()
+	add_child_autofree(p)
+	p.level = 5.0
+	assert_almost_eq(p.surface(), Potion.BOTTOM + Potion.HIGH, 0.0001)
+	p.level = 0.0
+	assert_almost_eq(p.surface(), Potion.BOTTOM, 0.0001)

@@ -1,0 +1,4 @@
+Ground textures from ambientCG, licensed CC0 1.0 (https://docs.ambientcg.com/license/).
+Grass: https://ambientcg.com/view?id=Ground037
+Cliff: https://ambientcg.com/view?id=Rock023
+Packed for Terrain3D by the Terrain3D demo project.
