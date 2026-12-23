@@ -58,10 +58,10 @@ func _make_guide() -> void:
 		arc.call(256, 180, 92, 112, 0, 360), # head
 		arc.call(158, 186, 18, 28, 60, 300), arc.call(354, 186, 18, 28, -120, 120), # ears
 		PackedVector2Array([Vector2(166, 150), Vector2(172, 96), Vector2(210, 62), Vector2(256, 84), Vector2(302, 62), Vector2(340, 96), Vector2(346, 150)]), # hair
-		PackedVector2Array([Vector2(184, 134), Vector2(238, 158)]), PackedVector2Array([Vector2(328, 134), Vector2(274, 158)]), # cross eyebrows
+		PackedVector2Array([Vector2(184, 122), Vector2(238, 144)]), PackedVector2Array([Vector2(328, 122), Vector2(274, 144)]), # cross eyebrows
 		arc.call(216, 172, 15, 11, 0, 360), arc.call(296, 172, 15, 11, 0, 360), # eyes
 		PackedVector2Array([Vector2(252, 174), Vector2(236, 214), Vector2(256, 224), Vector2(276, 214)]), # nose
-		PackedVector2Array([Vector2(196, 250), Vector2(224, 232), Vector2(256, 238), Vector2(288, 232), Vector2(316, 250), Vector2(286, 252), Vector2(256, 246), Vector2(226, 252), Vector2(196, 250)]), # moustache
+		arc.call(213, 173, 32, 23, 0, 360), arc.call(299, 173, 32, 23, 0, 360), PackedVector2Array([Vector2(245, 170), Vector2(267, 170)]), # glasses
 		arc.call(256, 278, 30, 11, 190, 350), # mouth
 		PackedVector2Array([Vector2(204, 280), Vector2(172, 318), Vector2(110, 372)]), PackedVector2Array([Vector2(308, 280), Vector2(340, 318), Vector2(402, 372)]), # shoulders
 		PackedVector2Array([Vector2(256, 304), Vector2(238, 322), Vector2(256, 372), Vector2(274, 322), Vector2(256, 304)]), # tie

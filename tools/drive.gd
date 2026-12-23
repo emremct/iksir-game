@@ -40,6 +40,16 @@ func _ready() -> void:
 				if not there:
 					_auto(g)
 			Engine.time_scale = was
+	for q in a: # beg=zeynep: chapter 6, Onur asks her from an awkward angle
+		if q.begins_with("beg="):
+			var who := q.substr(4)
+			while not (g.player.enabled and g.story.have.has("money")):
+				g.skipping = g.in_scene
+				await get_tree().process_frame
+			g.skipping = false
+			g.player.put((g.people[who] as Node3D).global_position + Vector3(0.9, 0, 0.5), 0.0)
+			await get_tree().process_frame
+			g.story._beg(who)
 	for i in int(a[3]):
 		var t := 0.0
 		while t < float(a[2]):

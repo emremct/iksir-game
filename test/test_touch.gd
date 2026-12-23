@@ -206,3 +206,33 @@ func test_the_cigarette_goes_to_the_friend_who_is_touched() -> void:
 	await wait_seconds(0.8)
 	assert_eq(m.holder, 2)
 	assert_eq(m.passes, 1)
+
+
+func test_the_mark_that_is_touched_counts() -> void:
+	g.ui.chosen.emit("ch13")
+	var f := [null]
+	Engine.time_scale = 6.0
+	var there := func() -> bool:
+		for n in g.get_children():
+			if n is RateGame:
+				n.auto = false
+				f[0] = n
+		return f[0] != null and f[0].asking
+	assert_true(await _until(there, 40.0), "they sit down after the cigarette")
+	Engine.time_scale = 1.0
+	var m := f[0] as RateGame
+	m.auto = false
+	m.picked = 0
+	await wait_seconds(0.4)
+	assert_true(m.her.visible, "she is walking by")
+	for i in range(1, 11):
+		assert_true(Rect2(Vector2.ZERO, m.board.size).grow(-40).has_point(m._button(i)), "button %d is on the screen" % i)
+	_finger(m._button(8), true)
+	_finger(m._button(8), false)
+	assert_eq(m.picked, 8)
+	_finger(m._button(2), true)
+	_finger(m._button(2), false)
+	assert_eq(m.picked, 8, "the first mark stays")
+	assert_true(await _until(func() -> bool: return m.given.size() == 1, 12.0, false), "the cards come up")
+	assert_eq(m.given[0], 8)
+	assert_eq(m.points, 2)

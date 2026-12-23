@@ -649,13 +649,15 @@ func _beg(who: String) -> void:
 	var side := d.cross(Vector3.UP).normalized()
 	if who == "burak":
 		side = -side
+	if who == "zeynep": # room for the dance, and nothing between it and the camera
+		side = Vector3(-1, 0, 0)
 	var mid := (a.head_position() + o.head_position()) / 2.0
-	g.shot(mid + side * 2.0 + Vector3(0, 0.12, 0) + d * 0.2, mid - Vector3(0, 0.22, 0), 44.0, side * -0.2, 6.0)
+	g.shot(_in_the_hall(mid + side * 2.0 + Vector3(0, 0.12, 0) + d * 0.2, who), mid - Vector3(0, 0.22, 0), 44.0, side * -0.2, 6.0)
 	await g.say("iste4" if teacher else ["iste1", "iste2", "iste3"][have.money % 3], 0.1)
 	o.pose("slouch")
 	var h := a.head_position()
 	var f := (o.head_position() - h).normalized()
-	g.shot(h + f * 1.15 + side * 0.40 + Vector3(0, 0.05, 0), h - Vector3(0, 0.08, 0), 36.0, -f * 0.08, 6.0)
+	g.shot(_in_the_hall(h + f * 1.15 + side * 0.40 + Vector3(0, 0.05, 0), who), h - Vector3(0, 0.08, 0), 36.0, -f * 0.08, 6.0)
 	var paid := true
 	match who:
 		"burak", "sedat", "guzin":
@@ -680,10 +682,11 @@ func _beg(who: String) -> void:
 			paid = false
 		"zeynep":
 			await g.say("zeynep1", 0.1)
-			g.shot(mid - d * 0.6 + side * 1.7 + Vector3(0, 0.1, 0), o.global_position + Vector3(0, 0.95, 0), 46.0, side * -0.2, 6.0)
+			o.rotation.y = -PI / 2 - 0.5 # turned towards the camera, she watches from the side
+			g.shot(o.global_position + Vector3(-2.75, 1.25, -0.35), o.global_position + Vector3(0, 0.98, -0.30), 50.0, Vector3(0.25, 0, 0), 6.0)
 			o.groove = 1.0
 			var e := 0.0
-			while e < 2.6 and not g.skipping:
+			while e < 4.2 and not g.skipping:
 				o.beat = e / DanceGame.BEAT
 				if int(o.beat) != int(o.beat - get_process_delta_time() / DanceGame.BEAT) or e == 0.0:
 					Sound.fx("clap", -8.0)
@@ -692,6 +695,8 @@ func _beg(who: String) -> void:
 				e += get_process_delta_time() * g.speed_up
 			o.groove = 0.0
 			o.pose("d5")
+			await g.wait(0.5)
+			o.face(a.global_position)
 			a.smile = 0.9
 			g.shot(h + f * 1.15 + side * 0.40 + Vector3(0, 0.05, 0), h - Vector3(0, 0.08, 0), 36.0, -f * 0.08, 6.0)
 			a.pose("facepalm")
@@ -717,6 +722,11 @@ func _beg(who: String) -> void:
 				s.label = "Para iste"
 				s.r = 0.0
 		u.hint("Topu kaleye sok, 25 kuruşu kap!", 4.0)
+
+
+## The corridor is narrow: keeps a camera between its walls.
+func _in_the_hall(p: Vector3, who: String) -> Vector3:
+	return Vector3(p.x, p.y, clampf(p.z, -2.85, -0.55)) if who in ["zeynep", "sedat", "guzin"] else p
 
 
 func _buy() -> void:
@@ -1578,6 +1588,10 @@ func taksim() -> void:
 	var walkers: Array[Actor] = [g.place("elif", o + Vector3(2.1, SmokeGame.ground(36), -36), 0.0), g.place("can", o + Vector3(-2.2, 11.0, -84), 0.0)]
 	var m := _game(SmokeGame.new()) as SmokeGame
 	m.boys = boys
+	m.rest = func() -> void:
+		walkers[1].visible = false
+		await (_game(RateGame.new()) as RateGame).play()
+		walkers[1].visible = true
 	var run := [true]
 	var live := func() -> void:
 		var t := 0.0

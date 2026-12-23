@@ -9,7 +9,7 @@ signal chosen(id: String)
 const INK := Color(0.05, 0.08, 0.13)
 const PAPER := Color(1.0, 0.985, 0.94)
 const GREEN := Color(0.40, 0.90, 0.58)
-const NAMES := {"omer": ["Ömer", Color("9fd4ff")], "onur": ["Onur", Color("ffb08a")], "emre": ["Emre", Color("ffe28a")], "ghost": ["Onur (görünmez)", Color("8df5c0")], "cafer": ["Müdür Cafer", Color("e8c9a4")], "guzin": ["Güzin Hoca", Color("e5b0f0")], "sedat": ["Sedat Hoca", Color("a9e0b0")], "zeynep": ["Zeynep", Color("ffc2b0")], "can": ["Can", Color("b5d0ff")], "burak": ["Burak", Color("ffdca0")], "crowd": ["Hep birlikte", Color("ffe9b8")], "kantinci": ["Kantinci", Color("b9e3ff")], "elif": ["Elif", Color("f7b6d8")], "mert": ["Mert", Color("c9f09a")], "n": ["", Color.WHITE]}
+const NAMES := {"omer": ["Ömer", Color("9fd4ff")], "onur": ["Onur", Color("ffb08a")], "emre": ["Emre", Color("ffe28a")], "ghost": ["Onur (görünmez)", Color("8df5c0")], "cafer": ["Müdür Cafer", Color("e8c9a4")], "guzin": ["Güzin Hoca", Color("e5b0f0")], "sedat": ["Sedat Hoca", Color("a9e0b0")], "zeynep": ["Zeynep", Color("ffc2b0")], "can": ["Can", Color("b5d0ff")], "burak": ["Burak", Color("ffdca0")], "crowd": ["Hep birlikte", Color("ffe9b8")], "kantinci": ["Kantinci", Color("b9e3ff")], "elif": ["Elif", Color("f7b6d8")], "mert": ["Mert", Color("c9f09a")], "w6": ["Yoldan geçen kadın", Color("ffb3a0")], "n": ["", Color.WHITE]}
 
 var controls := false:
 	set(v):

@@ -10,6 +10,7 @@ A small 3D story game for phones, made from a video three friends filmed in one 
 | ![Story](screens/story.jpg) | ![Corridor](screens/corridor.jpg) |
 | ![Dance](screens/dance.jpg) | ![Invisible Onur](screens/shoes.jpg) |
 | ![Arguing](screens/argue.jpg) | ![The Galata tower](screens/taksim.jpg) |
+| ![Güzin Hoca](screens/guzin.jpg) | ![The bench on the avenue](screens/bench.jpg) |
 
 ## The chapters
 
@@ -25,7 +26,7 @@ A small 3D story game for phones, made from a video three friends filmed in one 
 10. **İksir**: Onur drinks
 11. **Görünmez**: you are a pair of shoes; stand still when somebody looks
 12. **Uçan Sosisli**: lunch flies by
-13. **Taksim**: the evening walk from Karaköy up to Taksim, with one cigarette for three at the foot of the Galata tower
+13. **Taksim**: the evening walk from Karaköy up to Taksim, with one cigarette for three at the foot of the Galata tower. Then a bench on the avenue: they give the women who walk by marks out of ten, until one of them gives the marks back
 
 In between, Onur argues with every teacher he meets. Quick and cheeky answers make him cooler.
 

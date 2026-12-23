@@ -15,6 +15,7 @@ var holder := 1
 var way := START
 var passes := 0
 var turns := [0, 0, 0]
+var rest: Callable ## what they do on a bench after the cigarette; starts and ends in the dark
 var _cig: Node3D
 var _paper: Node3D
 var _tip: Node3D
@@ -263,6 +264,13 @@ func play() -> void:
 			way = maxf(way, 36.0)
 		await frame()
 	await tower()
+	if rest.is_valid():
+		set_process(false)
+		await rest.call()
+		for b in boys:
+			b.pose("slouch", 100.0)
+		set_process(true)
+		g.ui.pause_button(true)
 	# along the avenue
 	way = 57.0
 	_going = true

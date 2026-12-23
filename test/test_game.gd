@@ -51,6 +51,13 @@ func test_potion_level_is_clamped() -> void:
 	assert_almost_eq(p.surface(), Potion.BOTTOM, 0.0001)
 
 
+func test_a_mark_close_to_the_friends_is_worth_more() -> void:
+	assert_eq(RateGame.fit(9, 3, 2), 2)
+	assert_eq(RateGame.fit(7, 3, 2), 1)
+	assert_eq(RateGame.fit(3, 3, 2), 0)
+	assert_eq(RateGame.fit(0, 3, 2), 0, "no mark, no points")
+
+
 func test_every_chapter_has_a_name() -> void:
 	assert_eq(Story.CHAPTERS.size(), 13)
 
