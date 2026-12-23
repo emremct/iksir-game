@@ -17,7 +17,7 @@ L+=[('kose1','emre','Köşemize kimse dokunmamış. Güzel.'),('kose2','omer','D
 ('para1','onur','Acıktım. Bol mayonezli bir sosisli şart.'),('para2','omer','Sosisli bir buçuk lira. Sende kaç var?'),('para3','onur','Sıfır. Ama yirmi beş kuruş istesem, kim hayır der?'),
 ('iste1','onur','Yirmi beş kuruşun var mı ya?'),('iste2','onur','Bir yirmi beş kuruş versene. Yarın veririm.'),('iste3','onur','Yirmi beş kuruş lazım. Hayat memat meselesi!'),('iste4','onur','Hocam, yirmi beş kuruşunuz var mı?'),
 ('burak1','burak','Bilirsen veririm. Yedi kere sekiz?'),('burak2','burak','Doğru! Al bakalım.'),('burak3','burak','Elli altı olacaktı! Neyse, al.'),
-('recep1','recep','Gol at, vereyim!'),('recep2','recep','Golün hakkı! Al.'),('hazal1','hazal','Dans etmişsin. Göster, vereyim.'),('hazal2','hazal','Rezaletti. Ama değdi.'),
+('recep1','recep','Al bakalım. Ama sosisliden bir ısırık isterim!'),('hazal1','hazal','Dans etmişsin. Göster, vereyim.'),('hazal2','hazal','Rezaletti. Ama değdi.'),
 ('sedat1','sedat','Yüz yirmi beşin yüzde yirmisi kaç, Onur?'),('sedat2','sedat','Aferin! Al yirmi beş kuruşunu.'),('sedat3','sedat','Yirmi beş, Onur. Yirmi beş! Al, acıdım.'),
 ('guzin1','guzin','Önce söyle: herkes mi, herkez mi?'),('guzin2','guzin','Doğru. Al, güle güle harca.'),('guzin3','guzin','Sonu s harfiyle, Onur! Of... Al.','Sonu se harfiyle, Onur! Of. Al.'),
 ('para4','onur','Yerde yirmi beş kuruş! Şansa bak.'),('para5','onur','Bir buçuk lira tamam! Kantine!'),('sos1','onur','Abi, bir sosisli! Bol mayonezli!'),('sos2','kantinci','Bunların hepsi yirmi beşlik mi?'),('sos3','kantinci','Mayonez senden. Acıma, bas!'),
@@ -40,7 +40,7 @@ for k,(who,rs) in ARG.items():
     for r,(q,a,b) in enumerate(rs): L+=[(f'{k}{r+1}0',who,q)]+[(f'{k}{r+1}{i+1}','onur',t) for i,t in enumerate(a)]+[(f'{k}{r+1}{i+4}',who,t) for i,t in enumerate(b)]
 # the toast of the film is a sosisli now
 L+=[('omer3','omer','Bir düşünsene! Görünmez olursak sınav sorularına bakarız. Kantinden de bol mayonezli sosisli alırız!'),('onur2','onur','Bol mayonezli mi? Tamam, ben varım.'),('emre12','emre','Kantinde sosisli bitmeden gidelim mi?'),('m12','recep','Sosisli bitiyor, koşun!'),('g5','ghost','Şimdi sıra sosislimde. Parasını verdim sonuçta!'),('g6','ghost','Hâlâ sıcak! Mayonezi de bol!','Hala sıcak! Mayonezi de bol!'),('k1','kantinci','Sosisli nereye gitti yahu?!','Sosisli nereye gitti yahu?'),('e2','emre','Ömer... Şu sosisli uçuyor.','Ömer. Şu sosisli uçuyor.'),('e3','omer','Boş ver. Ye sosislini.')]
-old=json.load(open(OUT+'voice.json',encoding='utf-8')); res={k:dict(v,who={'hoca':'cafer','elif':'hazal','mert':'recep'}.get(v['who'],v['who'])) for k,v in old.items() if k not in('elif1','can1','mert1','mert2','zeynep1','zeynep2')}
+old=json.load(open(OUT+'voice.json',encoding='utf-8')); res={k:dict(v,who={'hoca':'cafer','elif':'hazal','mert':'recep'}.get(v['who'],v['who'])) for k,v in old.items() if k not in('elif1','can1','mert1','mert2','zeynep1','zeynep2','recep2')}
 lines=[dict(id=q[0],who=q[1],text=q[2],say=(q[3] if len(q)>3 else q[2]).replace('...','.').replace('?!','?')) for q in L if not(q[0] in old and old[q[0]]['text']==q[2] and os.path.exists(OUT+q[0]+'.ogg'))]
 voice=PiperVoice.load(sys.argv[1]); tmp=tempfile.mkdtemp()
 TR='silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.02,areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.08,areverse'

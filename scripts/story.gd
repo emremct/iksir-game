@@ -13,11 +13,9 @@ var spots: Array[Dictionary] = [] ## things the player can use: at, label, do, r
 var have := {}
 var _busy := false
 static var _jumped := false
-var _ball: RigidBody3D
 var _walkers: Array = []
 var _scolded := -99.0
 var _talked := {}
-var _scored := 0
 var _wall: MeshInstance3D
 
 
@@ -550,7 +548,6 @@ func coins() -> void:
 	seat_boys()
 	var onur := _p("onur")
 	have = {"money": 0}
-	_scored = 0
 	single("onur", 0.15)
 	onur.pose_mix("cower", "sit")
 	u.fade(0.0, 0.6)
@@ -568,13 +565,11 @@ func coins() -> void:
 	g.place("hazal", Vector3(-1.2, 0, -2.75), 0.0, "hips")
 	g.place("sedat", Vector3(-7.4, 0, -2.6), 0.4, "back")
 	g.place("guzin", Vector3(13.2, 0, -2.6), -0.4, "folded")
-	g.place("recep", Vector3(6, 0, 17), 0.0)
+	g.place("recep", Vector3(9.6, 0, -0.62), PI, "folded")
 	g.place("kantinci", Vector3(23.2, 0, -0.2), Game.W)
-	_spawn_ball(Vector3(4.5, 0.12, 18))
 	for w in ["burak", "hazal", "sedat", "guzin", "recep"]:
 		var a := _p(w)
-		if w != "recep":
-			a.gaze = onur
+		a.gaze = onur
 		spots.append({"id": w, "at": a.global_position + Vector3(0, 1.45, 0), "label": "İste", "r": 1.6, "do": _beg.bind(w)})
 	var coin := add_prop("coin", Vector3(18.6, 0.006, 3.1))
 	coin.scale = Vector3.ONE * 2.2
@@ -582,9 +577,9 @@ func coins() -> void:
 		coin.visible = false
 		_earn("coin")
 		await g.remark("para4")})
-	var coin2 := add_prop("coin", Vector3(9.4, 0.006, -1.1))
+	var coin2 := add_prop("coin", Vector3(3.2, 0.006, -1.4))
 	coin2.scale = Vector3.ONE * 2.2
-	spots.append({"id": "coin2", "at": Vector3(9.4, 0.3, -1.1), "label": "Al", "node": coin2, "r": 1.5, "do": func() -> void:
+	spots.append({"id": "coin2", "at": Vector3(3.2, 0.3, -1.4), "label": "Al", "node": coin2, "r": 1.5, "do": func() -> void:
 		coin2.visible = false
 		_earn("coin2")
 		await g.remark("para4")})
@@ -626,16 +621,14 @@ func _beg(who: String) -> void:
 	var u := g.ui
 	var a := _p(who)
 	var o := _p("onur")
-	if who == "recep" and _scored > 0:
-		g.remark("recep2")
-		_earn("recep")
-		return
 	g.begin_scene()
 	var d := (g.player.global_position - a.global_position)
 	d.y = 0
 	d = d.normalized() if d.length() > 0.2 else Vector3(0, 0, -1)
 	if who == "burak":
 		d = Vector3(-0.25, 0, 0.97)
+	elif who == "recep":
+		d = Vector3(0.25, 0, -0.97)
 	elif who in ["hazal", "sedat", "guzin"]:
 		d = Vector3(clampf(d.x, -0.5, 0.5), 0, 0.9).normalized()
 	o.global_position = a.global_position + d * 1.05
@@ -660,7 +653,6 @@ func _beg(who: String) -> void:
 	var h := a.head_position()
 	var f := (o.head_position() - h).normalized()
 	g.shot(_in_the_hall(h + f * 1.15 + side * 0.40 + Vector3(0, 0.05, 0), who), h - Vector3(0, 0.08, 0), 36.0, -f * 0.08, 6.0)
-	var paid := true
 	match who:
 		"burak", "sedat", "guzin":
 			if who == "guzin":
@@ -679,9 +671,6 @@ func _beg(who: String) -> void:
 				elif teacher:
 					a.pose("facepalm")
 				await g.say(who + ("2" if right else "3"), 0.2)
-		"recep":
-			await g.say("recep1", 0.2)
-			paid = false
 		"hazal":
 			await g.say("hazal1", 0.1)
 			o.rotation.y = -PI / 2 - 0.5 # turned towards the camera, she watches from the side
@@ -707,30 +696,19 @@ func _beg(who: String) -> void:
 			await g.say("hazal2", 0.2)
 		_:
 			await g.say(who + "1", 0.2)
-	if paid:
-		a.pose_mix("offer", "sit" if who == "burak" else "idle")
-		await g.wait(0.45)
+	a.pose_mix("offer", "sit" if who == "burak" else "idle")
+	await g.wait(0.45)
 	o.pose("idle")
 	o.gaze = null
 	g.end_scene()
-	if paid:
-		a.pose("sit" if who == "burak" else "idle")
+	a.pose("sit" if who == "burak" else "idle")
 	await g.play_as(o)
-	if paid:
-		_earn(who)
-	else:
-		_money()
-		for s in spots:
-			if s.id == "recep":
-				s.at = Vector3(3, 1.2, 16.0)
-				s.label = "Para iste"
-				s.r = 0.0
-		u.hint("Topu kaleye sok, 25 kuruşu kap!", 4.0)
+	_earn(who)
 
 
 ## The corridor is narrow: keeps a camera between its walls.
 func _in_the_hall(p: Vector3, who: String) -> Vector3:
-	return Vector3(p.x, p.y, clampf(p.z, -2.85, -0.55)) if who in ["hazal", "sedat", "guzin"] else p
+	return Vector3(p.x, p.y, clampf(p.z, -2.85, -0.55)) if who in ["hazal", "recep", "sedat", "guzin"] else p
 
 
 func _buy() -> void:
@@ -896,14 +874,13 @@ func ingredients() -> void:
 	var k := g.place("kantinci", Vector3(23.2, 0, -0.2), Game.W, "idle")
 	g.place("hazal", Vector3(5.5, 0, -0.50), PI, "sit_bench")
 	_p("hazal").seat = 0.46
-	g.place("recep", Vector3(6, 0, 17), 0.0)
+	g.place("recep", Vector3(9.6, 0, -0.62), PI, "folded")
 	g.place("cafer", Vector3(-6, 0, -2.2), PI / 2, "back")
 	for a: Actor in [_p("onur"), _p("emre"), k, _p("hazal")]:
 		a.gaze = _p("omer")
 	_walkers = [
 		{"a": _p("cafer"), "pts": [Vector3(12.5, 0, -2.2), Vector3(-11, 0, -2.2)], "i": 0, "v": 1.05, "wait": 0.0},
 	]
-	_spawn_ball(Vector3(4.5, 0.12, 18))
 	var chalk := add_prop("chalkbox", Vector3(-4.925, 0.99, 3.05), PI / 2)
 	spots.append({"id": "chalk", "at": Vector3(-4.7, 1.05, 3.05), "label": "Al", "node": chalk, "r": 1.35, "do": func() -> void: await take("chalk", chalk, "m4")})
 	var crumbs := add_prop("crumbs+eraser", Vector3(1.45, 0.747, 3.45), 0.5)
@@ -937,31 +914,6 @@ func ingredients() -> void:
 
 func player_items() -> void:
 	g.ui.items([["chalk", have.chalk], ["crumbs", have.crumbs], ["cup", have.cup], ["cola", have.cola], ["cola", have.cola2]])
-
-
-func _spawn_ball(at: Vector3) -> void:
-	_ball = RigidBody3D.new()
-	_ball.collision_layer = 4
-	_ball.collision_mask = 1
-	_ball.mass = 0.4
-	_ball.linear_damp = 0.55
-	_ball.angular_damp = 0.8
-	_ball.continuous_cd = true
-	var m := PhysicsMaterial.new()
-	m.bounce = 0.6
-	_ball.physics_material_override = m
-	var s := CollisionShape3D.new()
-	var q := SphereShape3D.new()
-	q.radius = 0.11
-	s.shape = q
-	_ball.add_child(s)
-	var v := Props.make("ball")
-	v.position.y = -0.11
-	_ball.add_child(v)
-	g.add_child(_ball)
-	_ball.global_position = at
-	Props.light(v)
-	bag.append(_ball)
 
 
 ## Lets the player walk about until `done` says so. Finds what can be used nearby and points at the nearest goal.
@@ -1043,42 +995,6 @@ func _roam_extras() -> void:
 		_scolded = now
 		cafer.gaze = pl.actor
 		g.remark("m13")
-	if _ball and is_instance_valid(_ball):
-		var b := _ball.global_position - p
-		b.y = 0
-		if b.length() < 0.42 and pl.actor.speed > 0.4:
-			_ball.apply_central_impulse((b.normalized() * (1.0 + pl.actor.speed * 0.55) + Vector3(0, 0.45, 0)) * 0.4 * 0.9)
-			Sound.fx("step1", 0.0, 1.5)
-		var recep := _p("recep")
-		if recep.visible:
-			_recep_plays(recep, dt)
-		var q := _ball.global_position
-		if q.z > 18.95 and q.z < 21.95 and q.y < 2.1 and ((q.x < -10.0 and q.x > -10.9) or (q.x > 16.0 and q.x < 16.9)):
-			Sound.fx("cheer", 0.0)
-			g.ui.card("GOOOL!", 0.9)
-			_scored += 1
-			_ball.linear_velocity = Vector3.ZERO
-			_ball.angular_velocity = Vector3.ZERO
-			_ball.global_position = Vector3(3, 0.4, 20.5)
-
-
-## Recep chases the ball on the pitch and kicks it about.
-func _recep_plays(m: Actor, dt: float) -> void:
-	var b := _ball.global_position
-	var d := b - m.global_position
-	d.y = 0
-	if absf(b.x - 3) > 13.0 or absf(b.z - 20.5) > 8.0 or d.length() > 25.0:
-		m.speed = 0.0
-		m.gaze_at = b
-		return
-	m.gaze_at = b
-	if d.length() > 0.45:
-		m.speed = 2.6
-		m.rotation.y = lerp_angle(m.rotation.y, atan2(d.x, d.z), 1.0 - exp(-7.0 * dt))
-		m.global_position += d.normalized() * 2.6 * dt
-	elif _ball.linear_velocity.length() < 2.0:
-		var to := (Vector3(3 + randf_range(-7, 7), 0, 20.5 + randf_range(-5, 5)) - b).normalized()
-		_ball.apply_central_impulse((to * randf_range(3.0, 5.0) + Vector3(0, 1.0, 0)) * 0.4)
 
 
 func take(id: String, node: Node3D, line: String) -> void:
