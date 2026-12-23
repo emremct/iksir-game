@@ -1,165 +1,522 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="tr">
 	<head>
 		<meta charset="utf-8">
-		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, viewport-fit=cover">
 		<title>İksir</title>
 		<style>
-html, body, #canvas {
-	margin: 0;
-	padding: 0;
-	border: 0;
-}
+html, body, #canvas { margin: 0; padding: 0; border: 0; }
+body { color: white; background-color: black; overflow: hidden; touch-action: none; }
+#canvas { display: block; }
+#canvas:focus { outline: none; }
 
-body {
-	color: white;
-	background-color: black;
-	overflow: hidden;
-	touch-action: none;
+/* ---- opening overlay: also the plain loading screen when the 3D scene cannot run ---- */
+#iks {
+	position: fixed; inset: 0; z-index: 50; overflow: hidden; background: #050807;
+	font-family: 'Trebuchet MS', 'Noto Sans', system-ui, sans-serif;
+	-webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+	-webkit-tap-highlight-color: transparent; touch-action: none;
 }
+#iks-gl { position: absolute; inset: 0; opacity: 0; transition: opacity 1.5s ease, transform 1.8s ease-in-out; }
+#iks-gl canvas { display: block; width: 100%; height: 100%; }
+#iks.scene #iks-gl { opacity: 1; }
+/* while the engine starts, javascript stands still for seconds: these two move on the compositor alone */
+#iks.setup #iks-gl { transform: scale(1.07); transition: opacity 1.5s ease, transform 16s cubic-bezier(.2,.2,.6,1); will-change: transform; }
+#iks-wait {
+	position: absolute; left: max(4.4vw, calc(env(safe-area-inset-left) + 12px)); bottom: max(9vh, calc(env(safe-area-inset-bottom) + 18px));
+	display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 20px 0 14px; border-radius: 22px;
+	background: rgba(8,10,16,.6); color: #fff6e0; font-size: 16px; opacity: 0; transition: opacity .4s; pointer-events: none;
+}
+#iks-wait i { width: 20px; height: 20px; border-radius: 50%; box-sizing: border-box; border: 3px solid rgba(114,236,149,.28); border-top-color: #72ec95; animation: iks-spin .9s linear infinite; will-change: transform; }
+#iks.scene.setup #iks-wait { opacity: 1; }
+@keyframes iks-spin { to { transform: rotate(360deg); } }
+/* vignette, and a darker left/top side behind the title */
+#iks-shade {
+	position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 1.5s ease;
+	background:
+		radial-gradient(46% 62% at 9% 14%, rgba(3,7,12,.5), rgba(3,7,12,0) 100%),
+		radial-gradient(120% 120% at 55% 48%, rgba(0,0,0,0) 52%, rgba(2,3,8,.62) 100%);
+}
+#iks.scene #iks-shade { opacity: 1; }
+#iks-grain { position: absolute; inset: 0; pointer-events: none; opacity: 0; background-size: 160px 160px; }
+#iks.scene #iks-grain { opacity: .032; }
 
-#canvas {
-	display: block;
+#iks-title {
+	position: absolute; left: 50%; top: 44%; width: min(74vw, 640px, 150vh); height: auto; pointer-events: none;
+	transform: translate(-50%, -50%); transform-origin: 0 0;
+	transition: left 1.6s cubic-bezier(.6,0,.2,1), top 1.6s cubic-bezier(.6,0,.2,1), transform 1.6s cubic-bezier(.6,0,.2,1), opacity .35s;
 }
+#iks.scene #iks-title { left: max(3vw, env(safe-area-inset-left)); top: 3.2vh; transform: translate(0, 0) scale(.47); }
+#iks.ready:not(.scene) #iks-title { top: 31%; width: min(60vw, 520px, 104vh); }
+#iks.go #iks-title { opacity: 0; }
 
-#canvas:focus {
-	outline: none;
+#iks-bar {
+	position: absolute; left: 50%; bottom: 15%; width: min(60vw, 420px); transform: translateX(-50%);
+	text-align: center; color: #9fd8b0; font-size: 14px; letter-spacing: .04em; transition: opacity .6s;
 }
+#iks-bar i { display: block; height: 10px; margin-bottom: 10px; border-radius: 6px; background: rgba(110,231,156,.13); box-shadow: inset 0 0 0 1px rgba(110,231,156,.3); overflow: hidden; }
+#iks-bar b { display: block; height: 100%; width: 100%; border-radius: 6px; background: linear-gradient(#a6ffbe, #37c46b); transform: translateX(-100%); transition: transform .3s linear; }
+#iks.scene #iks-bar, #iks.ready #iks-bar, #iks.failed #iks-bar { opacity: 0; }
 
-#status, #status-splash, #status-progress {
-	position: absolute;
-	left: 0;
-	right: 0;
+#iks-cta {
+	position: absolute; left: max(4.4vw, calc(env(safe-area-inset-left) + 12px)); bottom: max(7vh, calc(env(safe-area-inset-bottom) + 14px));
+	display: none; flex-direction: column; align-items: center; gap: 10px;
 }
+#iks.ready #iks-cta { display: flex; animation: iks-in .7s cubic-bezier(.2,1.5,.4,1) both; }
+#iks:not(.scene) #iks-cta { left: 50%; bottom: 9%; margin-left: -120px; }
+#iks.go #iks-cta { opacity: 0; transition: opacity .2s; pointer-events: none; }
+#iks-play {
+	appearance: none; -webkit-appearance: none; border: 0; margin: 0; cursor: pointer; touch-action: manipulation;
+	width: 240px; height: 72px; border-radius: 18px;
+	font: 800 31px/72px 'Trebuchet MS', 'Noto Sans', system-ui, sans-serif; letter-spacing: .1em; color: #06240f;
+	background: linear-gradient(#c4ffcf 0%, #72ec95 46%, #3fce70 54%, #2fb560 100%);
+	box-shadow: 0 0 0 2px rgba(6,30,14,.65), 0 0 0 4px rgba(160,255,185,.5), 0 6px 26px rgba(50,230,120,.45), inset 0 1px 0 #fff;
+	animation: iks-pulse 1.9s ease-in-out infinite;
+}
+#iks-play:active { transform: scale(.96); }
+#iks-play:focus { outline: none; }
+#iks-play:focus-visible { outline: 3px solid #fff6e0; outline-offset: 5px; }
+#iks-cta small { font-size: 14px; line-height: 1; padding: 6px 12px 7px; border-radius: 14px; color: #fff6e0; background: rgba(8,10,16,.55); white-space: nowrap; }
+@keyframes iks-in { from { opacity: 0; transform: translateY(26px) scale(.85); } }
+@keyframes iks-pulse { 50% { box-shadow: 0 0 0 2px rgba(6,30,14,.65), 0 0 0 7px rgba(160,255,185,.32), 0 6px 40px rgba(50,230,120,.7), inset 0 1px 0 #fff; } }
 
-#status, #status-splash {
-	top: 0;
-	bottom: 0;
-}
+#iks-flash { position: absolute; inset: 0; background: #eafcff; opacity: 0; pointer-events: none; }
 
-#status {
-	background-color: #0a121c;
-	display: flex;
-	flex-direction: column;
-	justify-content: center;
-	align-items: center;
-	visibility: hidden;
+@media (orientation: portrait) {
+	#iks.scene #iks-title { left: 50%; top: 6vh; transform: translate(-50%, 0) scale(1); transform-origin: 50% 0; }
+	#iks-shade { background: linear-gradient(rgba(3,7,12,.8), rgba(3,7,12,0) 32%), radial-gradient(140% 90% at 50% 50%, rgba(0,0,0,0) 50%, rgba(2,3,8,.6) 100%); }
+	#iks-wait { left: 50%; margin-left: -70px; bottom: 12vh; }
+	#iks.scene #iks-cta { left: 50%; margin-left: -120px; bottom: max(9vh, calc(env(safe-area-inset-bottom) + 20px)); }
 }
-
-#status-splash {
-	max-height: 100%;
-	max-width: 100%;
-	margin: auto;
-}
-
-#status-splash.show-image--false {
-	display: none;
-}
-
-#status-splash.fullsize--true {
-	height: 100%;
-	width: 100%;
-	object-fit: contain;
-}
-
-#status-splash.use-filter--false {
-	image-rendering: pixelated;
-}
-
-#status-progress, #status-notice {
-	display: none;
-}
-
-#status-progress {
-	bottom: 10%;
-	width: 50%;
-	margin: 0 auto;
-}
+/* the scene is meant to be seen upright too: "turn your phone" waits until the game is on screen */
+body.iks-on #turn { display: none !important; }
 
 #status-notice {
-	background-color: #5b3943;
-	border-radius: 0.5rem;
-	border: 1px solid #9b3943;
-	color: #e0e0e0;
-	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
-	line-height: 1.3;
-	margin: 0 2rem;
-	overflow: hidden;
-	padding: 1rem;
-	text-align: center;
-	z-index: 1;
+	display: none; position: absolute; left: 2rem; right: 2rem; top: 50%; transform: translateY(-50%); z-index: 1;
+	background-color: #5b3943; border-radius: .5rem; border: 1px solid #9b3943; color: #e0e0e0;
+	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif; line-height: 1.3; overflow: hidden; padding: 1rem; text-align: center;
 }
+#iks.failed #status-notice { display: block; }
+#iks.failed #iks-title { opacity: .25; }
+@media (prefers-reduced-motion: reduce) { #iks-play { animation: none; } }
 		</style>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 <meta name='apple-mobile-web-app-capable' content='yes'><meta name='mobile-web-app-capable' content='yes'><meta name='apple-mobile-web-app-status-bar-style' content='black-translucent'><meta name='theme-color' content='#0a121c'><meta name='description' content='İksir: bir teneffüs macerası'><style>html,body{background:#0a121c!important;overscroll-behavior:none;-webkit-user-select:none;user-select:none}#status-splash{object-fit:contain}#turn{display:none;position:fixed;inset:0;z-index:99;background:#0a121c;color:#fff6e0;font:600 22px system-ui,sans-serif;align-items:center;justify-content:center;flex-direction:column;gap:28px;text-align:center}#turn i{width:62px;height:110px;border:5px solid #6ee79c;border-radius:14px;animation:t 2.4s ease-in-out infinite}@keyframes t{0%,25%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}@media (orientation:portrait) and (pointer:coarse){#turn{display:flex}}</style><script>addEventListener('DOMContentLoaded',function(){var d=document.createElement('div');d.id='turn';d.innerHTML='<i></i>Telefonunu yan çevir';document.body.appendChild(d)});addEventListener('pointerup',function(e){var r=document.documentElement;if(e.pointerType!=='mouse'&&r.requestFullscreen&&!document.fullscreenElement){r.requestFullscreen({navigationUI:'hide'}).then(function(){if(screen.orientation&&screen.orientation.lock)return screen.orientation.lock('landscape')}).catch(function(){})}},true)</script>
 	</head>
-	<body>
+	<body class="iks-on">
 		<canvas id="canvas">
-			Your browser does not support the canvas tag.
+			Tarayıcın canvas etiketini desteklemiyor.
 		</canvas>
 
-		<noscript>
-			Your browser does not support JavaScript.
-		</noscript>
-
-		<div id="status">
-			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">
-			<progress id="status-progress"></progress>
+		<div id="iks" style="background-color: #0a121c">
+			<div id="iks-gl"></div>
+			<div id="iks-shade"></div>
+			<div id="iks-grain"></div>
+			<canvas id="iks-title" width="900" height="360" role="img" aria-label="İksir"></canvas>
+			<div id="iks-bar"><i><b></b></i><span>yükleniyor…</span></div>
+			<div id="iks-wait"><i></i>kuruluyor</div>
+			<div id="iks-cta"><button id="iks-play" type="button">BAŞLA</button><small>Telefonunu yan çevir, sesi aç</small></div>
 			<div id="status-notice"></div>
+			<div id="iks-flash"></div>
+			<noscript>
+				<img class="show-image--true fullsize--true use-filter--true" src="index.png" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain">
+				<p style="position:absolute;bottom:8%;width:100%;text-align:center">Bu oyun için JavaScript gerekli.</p>
+			</noscript>
 		</div>
 
+		<script>
+/* ---------- 1. gates: the engine may boot behind the intro, but silently and slowly ---------- */
+var IKS = (function () {
+	'use strict';
+	var skip = /[?&]hemen(?=[&=]|$)/.test(location.search);
+	var nativeRaf = window.requestAnimationFrame.bind(window);
+	var nativeFetch = window.fetch && window.fetch.bind(window);
+	var iks = { skip: skip, raf: nativeRaf, side: { loaded: 0, total: 0 }, onSide: null, frames: 0, throttle: false };
+	window.iksirStarted = false;
+
+	if (skip) {
+		return iks;
+	}
+
+	// Sound: contexts made before the tap stay suspended, whatever the engine asks for.
+	var contexts = [];
+	['AudioContext', 'webkitAudioContext'].forEach(function (name) {
+		var Native = window[name];
+		if (!Native || typeof Proxy === 'undefined') {
+			return;
+		}
+		try {
+			window[name] = new Proxy(Native, {
+				construct: function (target, args) {
+					var ctx = Reflect.construct(target, args);
+					if (!window.iksirStarted) {
+						contexts.push(ctx);
+						ctx.resume = function () { return Promise.resolve(); };
+						try { ctx.suspend().catch(function () {}); } catch (e) { /* keep going */ }
+					}
+					return ctx;
+				},
+			});
+		} catch (e) { /* keep the native one */ }
+	});
+	iks.releaseAudio = function () {
+		contexts.splice(0).forEach(function (ctx) {
+			try {
+				delete ctx.resume;
+				var p = ctx.resume();
+				if (p && p.catch) { p.catch(function () {}); }
+			} catch (e) { /* the engine retries on the next touch */ }
+		});
+	};
+
+	// Frames: once the game has drawn its first ones, it idles at ~6 fps until it is on screen.
+	var held = [];
+	function flush() {
+		var list = held;
+		held = [];
+		list.forEach(function (f) { nativeRaf(f); });
+	}
+	window.requestAnimationFrame = function (f) {
+		if (iks.counting) { iks.frames++; }
+		if (!iks.throttle) { return nativeRaf(f); }
+		held.push(f);
+		if (held.length === 1) { setTimeout(flush, 160); }
+		return 0;
+	};
+	iks.releaseFrames = function () {
+		iks.throttle = iks.counting = false;
+		window.requestAnimationFrame = nativeRaf;
+		flush();
+	};
+
+	// Keys must not reach the hidden game.
+	function key(e) {
+		if (window.iksirStarted) { return; }
+		e.stopImmediatePropagation();
+		if (e.type === 'keydown' && !e.repeat && (e.key === 'Enter' || e.key === ' ') && iks.start) { e.preventDefault(); iks.start(); }
+	}
+	['keydown', 'keyup', 'keypress'].forEach(function (t) { window.addEventListener(t, key, true); });
+	iks.releaseKeys = function () {
+		['keydown', 'keyup', 'keypress'].forEach(function (t) { window.removeEventListener(t, key, true); });
+	};
+
+	// Godot does not count the big side module in its progress: count it here.
+	if (nativeFetch && window.ReadableStream) {
+		window.fetch = function (input, init) {
+			var promise = nativeFetch(input, init);
+			var url = String((input && input.url) || input);
+			if (!/\.side\.wasm(\?|$)/.test(url)) { return promise; }
+			return promise.then(function (response) {
+				try {
+					if (!response.ok || !response.body) { return response; }
+					var size = response.headers.get('content-encoding') ? 0 : +response.headers.get('content-length');
+					iks.side.total = size || 36e6;
+					var reader = response.body.getReader();
+					return new Response(new ReadableStream({
+						pull: function (c) {
+							return reader.read().then(function (r) {
+								if (r.done) {
+									iks.side.loaded = iks.side.total;
+									c.close();
+								} else {
+									iks.side.loaded = Math.min(iks.side.total, iks.side.loaded + r.value.length);
+									c.enqueue(r.value);
+								}
+								if (iks.onSide) { iks.onSide(); }
+							});
+						},
+						cancel: function (reason) { return reader.cancel(reason); },
+					}), { status: response.status, headers: response.headers });
+				} catch (e) {
+					return response;
+				}
+			});
+		};
+	}
+	return iks;
+}());
+
+/* ---------- 2. the hand-painted title ---------- */
+(function () {
+	'use strict';
+	if (IKS.skip) { return; }
+	try {
+		var g = document.getElementById('iks-title').getContext('2d');
+		var seed = 7;
+		var rnd = function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+		// each stroke: [brush width, points…]
+		var strokes = [
+			[36, 100, 112, 90, 190, 86, 250, 94, 304],
+			[35, 101, 42, 100, 60],
+			[37, 196, 92, 186, 180, 184, 240, 190, 312],
+			[33, 316, 88, 268, 142, 228, 178, 192, 206],
+			[36, 214, 190, 252, 232, 290, 274, 334, 306],
+			[37, 500, 128, 476, 94, 430, 86, 388, 108, 384, 152, 424, 184, 470, 212, 492, 254, 462, 298, 412, 308, 366, 284],
+			[36, 580, 108, 574, 180, 570, 246, 578, 306],
+			[35, 583, 40, 581, 58],
+			[37, 672, 96, 662, 180, 660, 244, 666, 314],
+			[34, 650, 104, 706, 82, 768, 90, 796, 128, 776, 176, 726, 204, 672, 210],
+			[36, 716, 204, 754, 240, 796, 280, 850, 308],
+		].map(function (s) {
+			var w = s[0], p = [], i, out = [];
+			for (i = 1; i < s.length; i += 2) { p.push([s[i], s[i + 1]]); }
+			for (i = 0; i < p.length - 1; i++) {
+				var a = p[Math.max(0, i - 1)], b = p[i], c = p[i + 1], d = p[Math.min(p.length - 1, i + 2)];
+				var n = Math.ceil(Math.hypot(c[0] - b[0], c[1] - b[1]) / 5);
+				for (var k = 0; k < n; k++) {
+					var t = k / n, t2 = t * t, t3 = t2 * t, q = [0, 1].map(function (j) {
+						return .5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t2 + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t3);
+					});
+					out.push(q);
+				}
+			}
+			out.push(p[p.length - 1]);
+			var hairs = [];
+			for (i = 0; i < 26; i++) {
+				var o = (i / 25) * 2 - 1;
+				hairs.push({ o: o + (rnd() - .5) * .05, w: 2.6 + rnd() * 2.2, c: 'hsl(' + (134 + rnd() * 16) + ',' + (62 + rnd() * 26) + '%,' + (50 + rnd() * 20 - Math.abs(o) * 9) + '%)', dry: .68 + rnd() * .5 - Math.abs(o) * .12, lag: rnd() * 2.5 });
+			}
+			return { w: w, p: out, hairs: hairs, at: 0 };
+		});
+		var paint = function (s, i) {
+			var n = s.p.length - 1, a = s.p[i - 1], b = s.p[i], t = i / n;
+			var dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1;
+			var press = (n < 12 ? 1 : .8 + .26 * Math.sin(Math.min(1, t * 1.15) * Math.PI)) * s.w * .5 * (1 + .05 * Math.sin(i * .9));
+			// a broad nib held at a slant
+			var nx = -dy / l * .86 + .3, ny = dx / l * .86 - .22, nl = Math.hypot(nx, ny);
+			nx = nx / nl * press; ny = ny / nl * press;
+			var prev = s.n || [nx, ny];
+			s.hairs.forEach(function (h) {
+				if (n > 9 && (i < h.lag || (t > h.dry && rnd() < .66))) { return; }
+				g.strokeStyle = h.c; g.lineWidth = h.w;
+				g.beginPath();
+				g.moveTo(a[0] + prev[0] * h.o, a[1] + prev[1] * h.o);
+				g.lineTo(b[0] + nx * h.o, b[1] + ny * h.o);
+				g.stroke();
+			});
+			s.n = [nx, ny];
+		};
+		g.lineCap = 'round';
+		var total = strokes.reduce(function (n, s) { return n + s.p.length; }, 0), t0 = 0, done = 0, cur = 0;
+		var step = function (now) {
+			t0 = t0 || now;
+			var x = Math.min(1, (now - t0) / 1900), goal = total * x;
+			while (done < goal && cur < strokes.length) {
+				var s = strokes[cur];
+				s.at++;
+				done++;
+				if (s.at >= s.p.length) { cur++; } else { paint(s, s.at); }
+			}
+			if (cur < strokes.length) { IKS.raf(step); return; }
+			for (var i = 0; i < 26; i++) { // a few specks of paint
+				g.fillStyle = 'hsla(140,75%,60%,' + (.35 + rnd() * .5) + ')';
+				g.beginPath(); g.arc(60 + rnd() * 800, 60 + rnd() * 270, .8 + rnd() * rnd() * 4, 0, 7); g.fill();
+			}
+			IKS.titleDone = true;
+			if (IKS.onTitle) { IKS.onTitle(); }
+		};
+		IKS.raf(step);
+	} catch (e) { IKS.titleDone = true; }
+}());
+
+/* ---------- 3. the 3D scene: optional, everything below works without it ---------- */
+(function () {
+	'use strict';
+	if (IKS.skip) { return; }
+	var box = document.getElementById('iks');
+	var shown = false;
+	IKS.progressValue = 0;
+	IKS.fail = function (why) {
+		if (why) { console.warn('İksir: 3D açılış kapalı:', why && why.message || why); }
+		var s = IKS.scene;
+		IKS.scene = IKS.onTitle = null;
+		box.classList.remove('scene');
+		if (s) { try { s.dispose(); } catch (e) { /* nothing left to do */ } }
+		var gl = document.getElementById('iks-gl');
+		if (gl) { gl.textContent = ''; }
+	};
+	try {
+		// new Function: a browser without import() must not lose the whole script to a syntax error
+		new Function('u', 'return import(u)')(new URL('intro/intro.js', document.baseURI).href).then(function (m) {
+			if (window.iksirStarted) { return null; }
+			return m.create({ box: document.getElementById('iks-gl'), raf: IKS.raf, base: new URL('intro/', document.baseURI).href, onLost: IKS.fail });
+		}).then(function (scene) {
+			if (!scene) { return; }
+			if (window.iksirStarted || shown) { scene.dispose(); return; }
+			IKS.scene = scene;
+			scene.progress(IKS.progressValue);
+			if (IKS.isReady) { scene.ready(); }
+			var show = function () {
+				if (IKS.scene !== scene || shown) { return; }
+				shown = true;
+				var grain = document.getElementById('iks-grain');
+				if (grain && scene.grain) { grain.style.backgroundImage = 'url(' + scene.grain + ')'; }
+				box.classList.add('scene');
+				scene.play();
+			};
+			if (IKS.titleDone) { show(); } else { IKS.onTitle = show; setTimeout(show, 3500); }
+		}).catch(IKS.fail);
+	} catch (e) { IKS.fail(e); }
+}());
+		</script>
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":41507912,"index.wasm":1350802},"focusCanvas":true,"gdextensionLibs":["libterrain.web.release.wasm32.nothreads.wasm"],"godotPoolSize":4};
+/* ---------- 4. the game ---------- */
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":52901728,"index.wasm":1350802},"focusCanvas":true,"gdextensionLibs":["libterrain.web.release.wasm32.nothreads.wasm"],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
 (function () {
-	const statusOverlay = document.getElementById('status');
-	const statusProgress = document.getElementById('status-progress');
+	const overlay = document.getElementById('iks');
 	const statusNotice = document.getElementById('status-notice');
+	const bar = overlay.querySelector('#iks-bar b');
+	const barText = overlay.querySelector('#iks-bar span');
+	let over = false;
 
-	let initializing = true;
-	let statusMode = '';
-
-	function setStatusMode(mode) {
-		if (statusMode === mode || !initializing) {
-			return;
-		}
-		if (mode === 'hidden') {
-			statusOverlay.remove();
-			initializing = false;
-			return;
-		}
-		statusOverlay.style.visibility = 'visible';
-		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
-		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
-		statusMode = mode;
-	}
-
-	function setStatusNotice(text) {
-		while (statusNotice.lastChild) {
-			statusNotice.removeChild(statusNotice.lastChild);
-		}
-		const lines = text.split('\n');
-		lines.forEach((line) => {
-			statusNotice.appendChild(document.createTextNode(line));
-			statusNotice.appendChild(document.createElement('br'));
-		});
+	function removeOverlay() {
+		over = true;
+		overlay.remove();
+		document.body.classList.remove('iks-on');
 	}
 
 	function displayFailureNotice(err) {
 		console.error(err);
-		if (err instanceof Error) {
-			setStatusNotice(err.message);
-		} else if (typeof err === 'string') {
-			setStatusNotice(err);
-		} else {
-			setStatusNotice('An unknown error occurred.');
+		if (over) {
+			return;
 		}
-		setStatusMode('notice');
-		initializing = false;
+		const text = err instanceof Error ? err.message : (typeof err === 'string' ? err : 'Bilinmeyen bir hata oluştu.');
+		statusNotice.textContent = '';
+		text.split('\n').forEach((line) => {
+			statusNotice.appendChild(document.createTextNode(line));
+			statusNotice.appendChild(document.createElement('br'));
+		});
+		if (IKS.fail) {
+			IKS.fail();
+		}
+		overlay.classList.remove('ready', 'setup');
+		overlay.classList.add('failed');
+	}
+
+	let godot = [0, 0];
+	function showProgress() {
+		const side = IKS.side;
+		const sideTotal = side.total || (IKS.skip ? 0 : 36e6);
+		let p = 0;
+		if (godot[1] > 0) {
+			p = Math.min(1, (godot[0] + side.loaded) / (godot[1] + sideTotal));
+		}
+		p = Math.max(p, IKS.progressValue || 0);
+		IKS.progressValue = p;
+		bar.style.transform = `translateX(${(p - 1) * 100}%)`;
+		barText.textContent = p >= .999 ? 'hazırlanıyor…' : `yükleniyor… %${Math.floor(p * 100)}`;
+		if (IKS.scene) {
+			IKS.scene.progress(p);
+		}
+		if (p > .97 && !IKS.isReady) {
+			overlay.classList.add('setup');
+		}
+	}
+	IKS.onSide = showProgress;
+
+	/* the game is up behind the overlay: offer the button */
+	function gameReady() {
+		if (IKS.isReady || over) {
+			return;
+		}
+		IKS.isReady = true;
+		IKS.progressValue = 1;
+		showProgress();
+		if (IKS.scene) {
+			IKS.scene.ready();
+		}
+		overlay.classList.remove('setup');
+		overlay.classList.add('ready');
+		IKS.start = start;
+		document.getElementById('iks-play').addEventListener('click', start);
+	}
+
+	/* the opening fills the whole screen; the game keeps its buttons clear of the camera hole */
+	function keepClear() {
+		document.querySelector('meta[name=viewport]').content = 'width=device-width, user-scalable=no, initial-scale=1.0';
+	}
+
+	/* the tap: sound may start from here, so all of this runs inside the gesture */
+	function start() {
+		if (window.iksirStarted) {
+			return;
+		}
+		window.iksirStarted = true;
+		IKS.releaseAudio();
+		window.dispatchEvent(new Event('iksir-start'));
+		overlay.classList.add('go');
+
+		const flash = document.getElementById('iks-flash');
+		let revealed = false;
+		const reveal = () => {
+			if (revealed) {
+				return;
+			}
+			revealed = true;
+			keepClear();
+			const scene = IKS.scene;
+			IKS.scene = IKS.onTitle = IKS.onSide = null;
+			if (scene) {
+				try {
+					scene.dispose();
+				} catch (e) {
+					console.warn(e);
+				}
+			}
+			IKS.releaseFrames();
+			IKS.releaseKeys();
+			document.getElementById('canvas').focus();
+			// white -> black -> the game
+			flash.style.opacity = 1;
+			overlay.querySelectorAll('#iks-gl, #iks-shade, #iks-grain, #iks-title, #iks-bar, #iks-wait, #iks-cta').forEach((e) => e.remove());
+			overlay.style.background = 'none';
+			overlay.style.pointerEvents = 'none';
+			flash.style.transition = 'background-color .35s ease-in, opacity .55s ease .35s';
+			IKS.raf(() => IKS.raf(() => {
+				flash.style.backgroundColor = '#000';
+				flash.style.opacity = 0;
+			}));
+			setTimeout(removeOverlay, 1000);
+		};
+		setTimeout(reveal, 2200); // whatever happens to the animation
+		if (IKS.scene) {
+			try {
+				IKS.scene.dive(flash).then(reveal, reveal);
+			} catch (e) {
+				reveal();
+			}
+		} else {
+			flash.style.transition = 'opacity .3s';
+			flash.style.opacity = 1;
+			setTimeout(reveal, 320);
+		}
+	}
+
+	function engineStarted() {
+		if (IKS.skip) {
+			window.iksirStarted = true;
+			keepClear();
+			removeOverlay();
+			window.dispatchEvent(new Event('iksir-start'));
+			return;
+		}
+		// let it draw its first frames (shaders, textures) at full speed, then hold it back
+		IKS.counting = true;
+		const t0 = performance.now();
+		const watch = () => {
+			if (IKS.frames >= 8 || performance.now() - t0 > 4000) {
+				IKS.throttle = true;
+				gameReady();
+			} else {
+				setTimeout(watch, 60);
+			}
+		};
+		watch();
 	}
 
 	const missing = Engine.getMissingFeatures({
@@ -194,24 +551,20 @@ const engine = new Engine(GODOT_CONFIG);
 			});
 		} else {
 			// Display the message as usual
-			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
-			displayFailureNotice(missingMsg + missing.join('\n'));
+			displayFailureNotice('Hata\nTarayıcında oyunun çalışması için gereken şu özellikler yok:\n' + missing.join('\n'));
 		}
 	} else {
-		setStatusMode('progress');
+		if (IKS.skip) {
+			window.iksirStarted = true;
+		}
 		engine.startGame({
 			'onProgress': function (current, total) {
 				if (current > 0 && total > 0) {
-					statusProgress.value = current;
-					statusProgress.max = total;
-				} else {
-					statusProgress.removeAttribute('value');
-					statusProgress.removeAttribute('max');
+					godot = [current, total];
 				}
+				showProgress();
 			},
-		}).then(() => {
-			setStatusMode('hidden');
-		}, displayFailureNotice);
+		}).then(engineStarted, displayFailureNotice);
 	}
 }());
 		</script>
