@@ -43,7 +43,7 @@ for i in range(60):
     a,b=random.randint(120,680),random.randint(150,310); 
     if im.getpixel((x+a,y+b))[0]>200: d.ellipse((x+a-26,y+b-11,x+a+26,y+b+11),fill=random.choice([(190,160,100),(160,185,120),(205,185,120),(176,140,90)]))
 ctext(x,y+18,w,'TÜRKİYE FİZİKİ HARİTASI',fnt(32),(40,40,60)); ctext(x+60,y+395,w,'A K D E N İ Z',fnt(20),(60,100,140)); ctext(x,y+62,w,'K A R A D E N İ Z',fnt(20),(60,100,140))
-# kantin sign + menu, year 2008 prices in YTL
+# kantin sign + menu, year 2006 prices in YTL
 x,y,w,h=cell('kantin',768,512,768,192,(196,38,32)); ctext(x,y-10,w,'KANTİN',fnt(140,'Arial Black.ttf'),(255,246,220))
 x,y,w,h=cell('menu',1536,512,512,640,(38,44,42)); ctext(x,y+22,w,'FİYAT LİSTESİ',fnt(46,'Chalkduster.ttf'),(250,236,170))
 for i,(a,b) in enumerate([('Sosisli','1,50'),('Mayonez','bol!'),('Simit','0,50'),('Ayran','0,75'),('Kola','1,00'),('Çay','0,35'),('Gofret','0,40')]): d.text((x+34,y+112+i*66),a,font=fnt(36,'Chalkduster.ttf'),fill=(238,238,230)); d.text((x+378,y+112+i*66),b,font=fnt(36,'Chalkduster.ttf'),fill=(160,230,170))

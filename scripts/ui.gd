@@ -60,6 +60,10 @@ var _time := 0.0
 var _hint_tween: Tween
 var _hint_left := 0.0
 var _press := 0.0
+var _grade: CanvasLayer
+var _film: ColorRect
+var _film_tween: Tween
+var _toast: PanelContainer
 
 
 func _ready() -> void:
@@ -69,6 +73,19 @@ func _ready() -> void:
 	_bold = FontVariation.new()
 	_bold.base_font = _font
 	_bold.variation_embolden = 0.75
+	# the look of an old print lies under the buttons, over the picture
+	_grade = CanvasLayer.new()
+	_grade.layer = 2
+	add_child(_grade)
+	_film = ColorRect.new()
+	_film.material = Look.material("film")
+	_film.visible = false
+	var print_ := ColorRect.new()
+	print_.material = Look.material("grade")
+	for r: ColorRect in [_film, print_]:
+		r.set_anchors_preset(Control.PRESET_FULL_RECT)
+		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_grade.add_child(r)
 	_root = Control.new()
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -379,7 +396,15 @@ func subtitle(who: String, text: String) -> void:
 	_sub_text.text = text
 	_typed = 0.0
 	_sub_text.visible_characters = 0
-	var px := 34 if who == "n" else 31
+	var told := who == "n" # the film's own captions: white letters with a black edge, no box
+	_sub.self_modulate.a = 0.0 if told else 1.0
+	_sub_text.add_theme_constant_override("outline_size", 12 if told else 0)
+	_sub_text.add_theme_color_override("font_outline_color", Color.BLACK)
+	film(told)
+	if told:
+		_sub_text.visible_characters = -1
+		_typed = 10000.0
+	var px := 40 if told else 31
 	_sub_text.add_theme_font_size_override("font_size", px)
 	var w := clampf(_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + 10, 160, minf(size().x - 320, 860))
 	_sub_text.custom_minimum_size = Vector2(w, 0)
@@ -403,6 +428,141 @@ func type_all() -> void:
 
 func no_subtitle() -> void:
 	_sub.visible = false
+	film(false)
+
+
+## The picture as the phone of 2006 saw it.
+func film(on: bool) -> void:
+	var m := _film.material as ShaderMaterial
+	if _film_tween:
+		_film_tween.kill()
+	var now: float = m.get_shader_parameter("amount") if m.get_shader_parameter("amount") != null else 0.0
+	if on:
+		_film.visible = true
+		m.set_shader_parameter("amount", 1.0)
+	elif now > 0.0:
+		_film_tween = create_tween()
+		_film_tween.tween_interval(0.12)
+		_film_tween.tween_method(func(v: float) -> void: m.set_shader_parameter("amount", v), now, 0.0, 0.35)
+		_film_tween.tween_callback(func() -> void: _film.visible = false)
+
+
+## Somebody comes online, bottom right, like the messenger did.
+func toast(who: String, says: String) -> void:
+	if _toast:
+		_toast.queue_free()
+	_toast = _panel(Color("eaf3ff"), 8)
+	var sb: StyleBoxFlat = _toast.get_theme_stylebox("panel").duplicate()
+	sb.border_color = Color("5b86c4")
+	sb.set_border_width_all(2)
+	sb.border_width_top = 22
+	_toast.add_theme_stylebox_override("panel", sb)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 14)
+	_toast.add_child(h)
+	var face := Control.new()
+	face.custom_minimum_size = Vector2(54, 54)
+	var col: Color = NAMES[who][1]
+	face.draw.connect(func() -> void:
+		face.draw_rect(Rect2(0, 0, 54, 54), Color("5b86c4"))
+		face.draw_rect(Rect2(3, 3, 48, 48), col.darkened(0.1))
+		face.draw_circle(Vector2(27, 21), 10, Color.WHITE, true, -1, true)
+		face.draw_circle(Vector2(27, 50), 19, Color.WHITE, true, -1, true)
+		face.draw_rect(Rect2(3, 51, 48, 3), Color("5b86c4"))
+		face.draw_rect(Rect2(3, 54, 48, 16), Color("eaf3ff")))
+	h.add_child(face)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", -2)
+	h.add_child(v)
+	v.add_child(_label(NAMES[who][0] + " çevrimiçi oldu", 21, Color("1d3557"), true))
+	v.add_child(_label(says, 18, Color("4a6a94")))
+	_toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(_toast)
+	_toast.reset_size()
+	var mine := _toast
+	var s := size()
+	mine.position = Vector2(s.x - mine.size.x - 26, s.y + 10)
+	var t := mine.create_tween()
+	t.tween_property(mine, "position:y", s.y - mine.size.y - 112, 0.45).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	t.tween_interval(3.4)
+	t.tween_property(mine, "position:y", s.y + 10, 0.4).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	t.tween_callback(mine.queue_free)
+
+
+## Green letters painted on black, like the titles of the film.
+func title_card(small: String, big: String, secs := 1.5) -> void:
+	var c := Control.new()
+	c.set_anchors_preset(Control.PRESET_FULL_RECT)
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(c)
+	c.draw.connect(func() -> void:
+		var m := c.size / 2.0
+		var paint := Color("37d24a")
+		var x := m.x - _bold.get_string_size(big, HORIZONTAL_ALIGNMENT_LEFT, -1, 92).x / 2.0
+		for i in big.length(): # every letter a little crooked
+			var w := _bold.get_string_size(big[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 92).x
+			c.draw_set_transform(Vector2(x + w / 2.0, m.y + 24 + sin(i * 2.3) * 5.0), sin(i * 4.1 + 0.6) * 0.06, Vector2.ONE * (1.0 + 0.05 * sin(i * 3.1)))
+			c.draw_string_outline(_bold, Vector2(-w / 2.0, 0), big[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 92, 9, Color("0b5a1c"))
+			c.draw_string(_bold, Vector2(-w / 2.0, 0), big[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 92, paint)
+			x += w
+		c.draw_set_transform(Vector2.ZERO)
+		c.draw_string(_font, Vector2(0, m.y - 92), small, HORIZONTAL_ALIGNMENT_CENTER, c.size.x, 30, Color(1, 1, 1, 0.75)))
+	c.modulate.a = 0.0
+	var t := c.create_tween()
+	t.tween_property(c, "modulate:a", 1.0, 0.18)
+	t.tween_interval(secs)
+	t.tween_property(c, "modulate:a", 0.0, 0.25)
+	await t.finished
+	c.queue_free()
+
+
+## The pictures of the day fall on a desk, one on the other. `photos`: [texture, words]
+func album(photos: Array, date: String) -> void:
+	var desk := Control.new()
+	desk.set_anchors_preset(Control.PRESET_FULL_RECT)
+	desk.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(desk)
+	_root.move_child(desk, _card.get_index())
+	var wood := Look.texture("oak")
+	desk.draw.connect(func() -> void:
+		desk.draw_rect(Rect2(Vector2.ZERO, desk.size), Color("2a180d"))
+		desk.draw_texture_rect(wood, Rect2(Vector2.ZERO, desk.size), true, Color(0.55, 0.38, 0.26)))
+	desk.modulate.a = 0.0
+	desk.create_tween().tween_property(desk, "modulate:a", 1.0, 0.7)
+	await get_tree().create_timer(0.8).timeout
+	for i in photos.size():
+		var p := Control.new()
+		var tex: Texture2D = photos[i][0]
+		var words: String = photos[i][1]
+		p.size = Vector2(620, 530)
+		p.pivot_offset = p.size / 2.0
+		p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		p.draw.connect(func() -> void:
+			p.draw_rect(Rect2(8, 12, 620, 530), Color(0, 0, 0, 0.35))
+			p.draw_rect(Rect2(0, 0, 620, 530), Color("f6f0e2"))
+			p.draw_texture_rect(tex, Rect2(22, 22, 576, 432), false, Color(1.0, 0.95, 0.86))
+			p.draw_rect(Rect2(22, 22, 576, 432), Color(0.9, 0.55, 0.2, 0.07))
+			p.draw_string_outline(_bold, Vector2(0, 438), date, HORIZONTAL_ALIGNMENT_RIGHT, 582, 23, 7, Color(0.6, 0.15, 0.0, 0.55))
+			p.draw_string(_bold, Vector2(0, 438), date, HORIZONTAL_ALIGNMENT_RIGHT, 582, 23, Color("ffb347"))
+			p.draw_set_transform(Vector2(310, 500), -0.012)
+			p.draw_string(_font, Vector2(-290, 4), words, HORIZONTAL_ALIGNMENT_CENTER, 580, 30, Color("27407a"))
+			p.draw_set_transform(Vector2.ZERO))
+		desk.add_child(p)
+		var s := size()
+		var to := (s - p.size) / 2.0 + Vector2([-150, 160, -40, 190, -200, 60, 0][i % 7], [-14, 10, 22, -20, 14, -6, 0][i % 7])
+		if i == photos.size() - 1:
+			to = (s - p.size) / 2.0
+		p.position = to + Vector2(260 if i % 2 else -260, -s.y * 0.9)
+		p.rotation = 0.35 if i % 2 else -0.35
+		var t := p.create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		t.tween_property(p, "position", to, 0.6)
+		t.tween_property(p, "rotation", [-0.07, 0.06, -0.03, 0.09, -0.10, 0.03, 0.0][i % 7] if i < photos.size() - 1 else 0.02, 0.6)
+		Sound.fx("page", -4.0)
+		await get_tree().create_timer(2.5 if i < photos.size() - 1 else 3.6).timeout
+	var out := desk.create_tween()
+	out.tween_property(desk, "modulate:a", 0.0, 1.0)
+	await out.finished
+	desk.queue_free()
 
 
 func goal(t: String) -> void:
@@ -469,12 +629,12 @@ func pause_button(on: bool) -> void:
 func _fps_label() -> void:
 	if OS.has_feature("web") and str(JavaScriptBridge.eval("location.search")).contains("fps"):
 		var l := _label("", 22, Color.WHITE)
-		l.position = Vector2(16, 150)
+		l.position = Vector2(520, 16)
 		_root.add_child(l)
 		var t := Timer.new()
 		t.wait_time = 0.5
 		t.autostart = true
-		t.timeout.connect(func() -> void: l.text = "%d fps  %d%%" % [Engine.get_frames_per_second(), int(get_viewport().scaling_3d_scale * 100.0)])
+		t.timeout.connect(func() -> void: l.text = "%d fps  %d%%  cpu %.1f ms  %d draws %dk" % [Engine.get_frames_per_second(), int(get_viewport().scaling_3d_scale * 100.0), Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000])
 		add_child(t)
 
 

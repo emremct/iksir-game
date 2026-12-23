@@ -93,7 +93,7 @@ func _hearts(a: Actor, n: int) -> void:
 	p.x = maxf(p.x, 84.0)
 	for i in n:
 		var k := clampf((_t - 0.7 - i * 0.45) * 4.0, 0.0, 1.0)
-		if k > 0.0:
+		if k > 0.15:
 			_heart(p + Vector2((i - (n - 1) / 2.0) * 42.0, -14.0 + sin(_t * 4.0 + i) * 4.0), 19.0 * k)
 
 

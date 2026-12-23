@@ -1,25 +1,25 @@
 # İksir
 
-A small 3D story game for phones, made from a video three friends filmed in one school break in 2008.
+A small 3D story game for phones, made from a video three friends filmed with a phone in one school break. It plays in 2006.
 Ömer, Onur and Emre decide to make a potion of invisibility at Gaziosmanpaşa Anadolu Lisesi. It works on Onur. Almost.
 
 **Play:** https://emremct.github.io/iksir-game/ (turn the phone sideways; it also runs on a computer)
 
 | | |
 |---|---|
-| ![Story](screens/story.jpg) | ![Corridor](screens/corridor.jpg) |
+| ![Story](screens/story.jpg) | ![The canteen](screens/corridor.jpg) |
 | ![Dance](screens/dance.jpg) | ![Invisible Onur](screens/shoes.jpg) |
 | ![Arguing](screens/argue.jpg) | ![The Galata tower](screens/taksim.jpg) |
 | ![Güzin Hoca](screens/guzin.jpg) | ![The bench on the avenue](screens/bench.jpg) |
 
 ## The chapters
 
-1. **Andımız**: 2008, last year of school, all three are eighteen. The morning oath in the yard
+1. **Andımız**: 2006, last year of school, all three are eighteen. The morning oath in the yard
 2. **Arka Köşe**: their corner in the back row. Fill in a cartoon magazine, draw the headmaster, find three bands on the radio
 3. **Dans**: a rhythm game to Emre's tape, until Güzin Hoca comes in
 4. **Fikir**: a boring break and an idea
 5. **Malzemeler**: walk through the school and find chalk, eraser crumbs, a cup and two colas
-6. **25 Kuruş**: Onur collects 1.50 lira for a hot dog, a quarter at a time, and drowns it in mayonnaise
+6. **25 Kuruş**: Onur collects 1.50 YTL for a hot dog, a quarter at a time, and drowns it in mayonnaise
 7. **Formül**: remember the order of the signs on the blackboard
 8. **Karışım**: pour, shake, drop, stir
 9. **Kura**: who has to drink it?
@@ -30,18 +30,21 @@ A small 3D story game for phones, made from a video three friends filmed in one 
 
 In between, Onur argues with every teacher he meets. Quick and cheeky answers make him cooler.
 
-The game is in Turkish, with voices and subtitles.
+The game is in Turkish, with voices and subtitles. The narrator's scenes look like the phone camera of 2006, and the pictures taken on the way end up in an album.
 
 ## Controls
 
 Left thumb walks, right thumb looks around, the green button uses things. On a computer: WASD or arrow keys, mouse drag, E.
-Add `?bolum=6` to the address to start at chapter 6, or `?fps` to see the speed.
+Add `?bolum=6` to the address to start at chapter 6, `?hemen` to skip the opening, or `?fps` to see the speed.
 
 ## Working on it
 
 Godot 4.8, Compatibility renderer. Open `project.godot`.
 
 - `scripts/story.gd` is the script of the film, chapter by chapter; each mini-game has a file of its own.
+- `web/intro` is the opening in the browser, an old computer that dials in (three.js and GSAP).
+- `art/people.py` sculpts the people in Blender; `art/motion.py` turns recorded movements into `assets/motion/clips.json`.
+- `art/lines.py` has every line that is spoken.
 - `art/` holds the Python and Blender scripts that make the school, the people, the baked light, the sounds and the voices.
 - `tools/export.sh` builds the browser version into `build/web`; the published copy is the `gh-pages` branch.
 - Tests (GUT): `tools/test.sh` runs all test files side by side. Not with `--headless`: the empty renderer reports an error of its own in the full playthrough.
@@ -59,7 +62,11 @@ The school, the street, people, props, posters, cartoons, music and sound effect
 | GUT 9.7 (tests) | Butch Wesley | MIT |
 | `beige_wall_001`, `plastered_wall`, `terrazzo_tiles`, `oak_wood_planks`, `plywood`, `clean_asphalt`, `cobblestone_floor_04`, `concrete_pavers`, `fabric_pattern_07` | [Poly Haven](https://polyhaven.com) | CC0 |
 | `Ground037`, `Rock023` | [ambientCG](https://ambientcg.com) | CC0 |
-| Synthetic voices: Piper, model `tr_TR-dfki-medium` | [Piper voices](https://huggingface.co/rhasspy/piper-voices) | CC BY-NC-SA 4.0 |
+| Synthetic voices of the cast: Eleven v4 | [elevenlabs.io](https://elevenlabs.io) | free plan: non-commercial, with credit |
+| Universal Animation Library (walks, gestures, dances) | [Quaternius](https://quaternius.com) | CC0 |
+| three.js (opening) | three.js authors | MIT |
+| GSAP (opening) | Webflow | [standard licence](https://gsap.com/standard-license), free of charge |
+| Synthetic voices of the crowd: Piper, model `tr_TR-dfki-medium` | [Piper voices](https://huggingface.co/rhasspy/piper-voices) | CC BY-NC-SA 4.0 |
 
 Because of the voices, the recordings in `assets/voice` may be shared and changed only for non-commercial use, with credit and under the same licence.
 The voices are computer voices, not the real people.

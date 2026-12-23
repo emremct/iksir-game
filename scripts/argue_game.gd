@@ -3,8 +3,8 @@ extends MiniGame
 ## Onur against a teacher: pick what he answers before the time is up. Nobody ever wins, but style counts.
 ## The lines are in voice.json: <topic><round>0 the teacher, 1 to 3 the answers, 4 to 6 what the teacher says to each.
 
-const STYLE := {"ay1": [3, 1, 2], "ay2": [3, 1, 2], "gz1": [2, 1, 3], "gz2": [3, 2, 1], "kt1": [1, 2, 3], "sd1": [2, 3, 1], "sd2": [1, 3, 2]}
-const POSES := {"ay11": "slouch", "ay12": "offer_both", "ay13": "eyeroll", "ay21": "slouch", "ay22": "waveoff", "ay23": "heart", "gz11": "heart", "gz12": "offer_both", "gz13": "air_guitar", "gz21": "slouch", "gz22": "point_up", "gz23": "eyeroll", "kt11": "offer_both", "kt12": "point_up", "kt13": "cheer", "sd11": "waveoff", "sd12": "slouch", "sd13": "shrug", "sd21": "facepalm", "sd22": "slouch", "sd23": "eyeroll"}
+const STYLE := {"ay1": [3, 1, 2], "ay2": [3, 1, 2], "gz1": [2, 1, 3], "gz2": [2, 1, 3], "kt1": [1, 2, 3], "sd1": [2, 3, 1], "sd2": [1, 2, 3]}
+const POSES := {"ay11": "slouch", "ay12": "palms", "ay13": "shrug", "ay21": "slouch", "ay22": "waveoff", "ay23": "shrug", "gz11": "shrug", "gz12": "offer_both", "gz13": "air_guitar", "gz21": "palms", "gz22": "scratch", "gz23": "shrug", "kt11": "offer_both", "kt12": "point_up", "kt13": "palms", "sd11": "waveoff", "sd12": "shrug", "sd13": "offer", "sd21": "facepalm", "sd22": "scratch", "sd23": "eyeroll"}
 
 var topic := "ay"
 var teacher: Actor

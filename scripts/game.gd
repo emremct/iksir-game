@@ -20,6 +20,7 @@ var hava := 0 ## how cool Onur was in front of the teachers
 var saving := true ## tests leave the player's save alone
 var speed_up := 1.0 ## tests run the story faster
 var goal_at := Vector3.INF
+var photos: Array = [] ## the pictures of the day: [texture, words]
 
 var _cine_tween: Tween
 var _fov_tween: Tween
@@ -273,7 +274,7 @@ func say(id: String, hold := 0.3) -> void:
 	for p: Actor in people.values():
 		p.hush()
 	if a:
-		a.say(l.env)
+		a.say(l.env, l.text)
 	var dur := Sound.say(id) + hold
 	var state := [false]
 	var hit := func() -> void: state[0] = true
@@ -292,13 +293,35 @@ func say(id: String, hold := 0.3) -> void:
 	ui.no_subtitle()
 
 
+## Keeps what the camera sees for the album at the end.
+func snap(words: String) -> void:
+	if skipping or DisplayServer.get_name() == "headless":
+		return
+	for p: Array in photos:
+		if p[1] == words:
+			return
+	ui.visible = false
+	ui._root.visible = false
+	await RenderingServer.frame_post_draw
+	var i := get_viewport().get_texture().get_image()
+	ui.visible = true
+	ui._root.visible = true
+	if i == null or i.is_empty():
+		return
+	var s := i.get_size()
+	var w := mini(s.x, s.y * 4 / 3)
+	i = i.get_region(Rect2i((s.x - w) / 2, (s.y - w * 3 / 4) / 2, w, w * 3 / 4))
+	i.resize(576, 432, Image.INTERPOLATE_BILINEAR)
+	photos.append([ImageTexture.create_from_image(i), words])
+
+
 ## The same without stopping the game: the caller does not have to await it.
 func remark(id: String) -> void:
 	var l: Dictionary = Sound.lines[id]
 	ui.subtitle(l.who, l.text)
 	var a: Actor = people.get("onur" if l.who == "ghost" else l.who)
 	if a:
-		a.say(l.env)
+		a.say(l.env, l.text)
 	var dur := Sound.say(id)
 	var text: String = l.text
 	await get_tree().create_timer(dur + 0.4).timeout

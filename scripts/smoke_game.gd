@@ -272,6 +272,7 @@ func play() -> void:
 		set_process(true)
 		g.ui.pause_button(true)
 	# along the avenue
+	Sound.ambience("street")
 	way = 57.0
 	_going = true
 	_cut(0)
@@ -325,6 +326,8 @@ func tower() -> void:
 		await _puff()
 		for id: String in TALK[i]:
 			await g.say(id, 0.25)
+		if i == 2:
+			await g.snap("kulenin dibi")
 	await _pass()
 	await _puff()
 	# out, and into the bin

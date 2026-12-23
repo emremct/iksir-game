@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>İksir: açılış denemesi</title>
+<!--
+	Runs shell.html with a FAKE engine, no game needed.
+	cd web && python3 -m http.server 8765   ->   http://localhost:8765/intro/test.html
+	?sure=12   seconds of fake download (0 = instantly ready)
+	?hata      fake a failing engine
+	In the console: IKS.scene.seek(40) jumps to second 40, IKS.scene.info shows triangles and draw calls
+-->
+<script>
+(async function () {
+	const q = new URLSearchParams(location.search);
+	const sure = +(q.get('sure') ?? 12);
+	const fake = `
+window.Engine = function () {};
+Engine.getMissingFeatures = function () { return []; };
+Engine.prototype.startGame = function (o) {
+	return new Promise(function (ok, no) {
+		var t0 = performance.now(), T = 42.8e6;
+		IKS.side.total = 36e6;
+		(function f() {
+			var p = Math.min(1, (performance.now() - t0) / ${sure * 1000 || 1});
+			IKS.side.loaded = p * 36e6;
+			o.onProgress(Math.max(1, p * T), T);
+			if (${q.has('hata')} && p > .3) { no(new Error('Deneme hatası')); return; }
+			if (p < 1) { setTimeout(f, 100); return; }
+			setTimeout(function () {
+				var c = document.getElementById('canvas'), g, n = 0;
+				c.width = innerWidth; c.height = innerHeight; g = c.getContext('2d');
+				(function d() {
+					n++;
+					g.fillStyle = '#12314a'; g.fillRect(0, 0, c.width, c.height);
+					g.fillStyle = '#fff'; g.font = '26px sans-serif';
+					g.fillText('OYUN  kare ' + n + '  iksirStarted=' + window.iksirStarted, 40, 60);
+					requestAnimationFrame(d);
+				}());
+				ok();
+			}, 400);
+		}());
+	});
+};`;
+	let html = await (await fetch('shell.html')).text();
+	const put = {
+		'<script src="$GODOT_URL"><\/script>': '<script>' + fake + '<\/script>',
+		'$GODOT_PROJECT_NAME': 'İksir', '$GODOT_CONFIG': '{"args":[]}', '$GODOT_THREADS_ENABLED': 'false',
+		'$GODOT_SPLASH_COLOR': '#0a121c', '$GODOT_SPLASH_CLASSES': '', '$GODOT_SPLASH': '', '$GODOT_HEAD_INCLUDE': '',
+	};
+	for (const k in put) { html = html.split(k).join(put[k]); }
+	html = html.replace('<head>', '<head><base href="' + new URL('../', location.href).href + '">');
+	document.open(); document.write(html); document.close();
+}());
+</script>

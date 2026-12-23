@@ -17,6 +17,7 @@ static func mesh(name: String) -> Mesh:
 		_load("res://assets/models/props.glb")
 		_load("res://assets/models/far.glb")
 		_load("res://assets/models/crowd.glb")
+		_load("res://assets/models/props2006.glb")
 	return _lib.get(name)
 
 
@@ -29,15 +30,26 @@ static func make(names: String) -> Node3D:
 		mi.name = n
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		for i in mi.mesh.get_surface_count():
-			mi.set_surface_override_material(i, _material(mi.mesh.surface_get_material(i).resource_name))
+			mi.set_surface_override_material(i, _neon() if n in Memories.NEON and mi.mesh.surface_get_material(i).resource_name.begins_with("atlas") else _material(mi.mesh.surface_get_material(i).resource_name))
 		holder.add_child(mi)
 	return holder
+
+
+## A sign with a lamp inside.
+static func _neon() -> Material:
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_texture = Look.texture("atlas2006")
+	m.albedo_color = Color(1.25, 1.2, 1.2)
+	return m
 
 
 static func _material(kind: String) -> Material:
 	match kind:
 		"atlas":
 			return Look.material("actor", {"use_tex": 1.0, "tex": Look.texture("atlas")})
+		"atlas2006":
+			return Look.material("actor", {"use_tex": 1.0, "tex": Look.texture("atlas2006")})
 		"posters":
 			return Look.material("actor", {"use_tex": 1.0, "tex": Look.texture("posters")})
 		"lamp":

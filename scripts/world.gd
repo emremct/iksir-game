@@ -35,6 +35,11 @@ func _ready() -> void:
 		s.position = at(x, -8.35)
 		add_child(s)
 		Props.light(s)
+	var old := Node3D.new()
+	add_child(old)
+	Memories.place(Memories.SCHOOL, old)
+	Memories.rays(old)
+	Memories.curtains(old)
 	for c in get_children():
 		if c is Node3D and not c is StaticBody3D:
 			_school.append(c)
@@ -72,6 +77,7 @@ func show_street(on: bool) -> void:
 		dome.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		dome.material_override = Look.material("dusk")
 		street.add_child(dome)
+		Memories.place(Memories.STREET, street)
 		dome.position = Vector3(0, 0, -45) # nowhere further from a camera than it can see
 	if street:
 		street.visible = on
@@ -111,6 +117,19 @@ func _build_zone(zone: String, info: Dictionary, into: Node3D) -> void:
 			var d: Dictionary = info[n]
 			var t: Array = d.tint
 			var tint := Vector3(t[0], t[1], t[2])
+			if zone == "class" and n == "curtain": # Memories hangs better ones
+				var none := StandardMaterial3D.new()
+				none.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+				none.albedo_color.a = 0.0
+				mi.set_surface_override_material(i, none)
+				continue
+			if zone == "class": # beige tops on dark blue frames, as in the video
+				if n == "steel":
+					tint = Vector3(0.055, 0.095, 0.24)
+					d = d.duplicate()
+					d.metal = 0.0
+				elif n == "oak":
+					tint *= Vector3(1.12, 1.05, 0.98)
 			var p := {"light_tex": load(LIGHT + "lm_%s.png" % zone), "light_scale": 6.0 if zone == "outside" else 2.0, "expo": Look.EXPO[zone], "rough": d.rough, "metal": d.metal}
 			if d.tex != null and d.tex != "cloth_n":
 				p.albedo_tex = Look.texture(d.tex)

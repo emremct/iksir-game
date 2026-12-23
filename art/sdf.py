@@ -13,6 +13,13 @@ class Vol:
     def add(s,d,k=0.0): s.d=smin(s.d,d,k); return s
     def sub(s,d,k=0.0): s.d=-smin(-s.d,d,k); return s
     def inter(s,d,k=0.0): s.d=-smin(-s.d,-d,k); return s
+    def near(s,pts,r,k=0.0,flat=None):
+        """adds a chain of capsules, touching only the cells around it; flat=(normal, factor) squeezes its section along the normal"""
+        pts=np.asarray(pts,float); r=np.broadcast_to(r,(len(pts),)); m=float(r.max())+k*1.5+2*s.h; n=np.array(s.shape)
+        if s.d.shape!=s.shape or not s.d.flags.writeable: s.d=np.array(np.broadcast_to(s.d,s.shape),F)
+        a=np.clip(np.floor((pts.min(0)-m-s.lo)/s.h).astype(int),0,n-1); b=np.clip(np.ceil((pts.max(0)+m-s.lo)/s.h).astype(int)+1,1,n)
+        if (b<=a).any(): return s
+        I=tuple(slice(i,j) for i,j in zip(a,b)); P=(s.X[I[0]],s.Y[:,I[1]],s.Z[:,:,I[2]]); s.d[I]=smin(s.d[I],poly(P,pts,r,0),k).astype(F); return s
     def mesh(s):
         g=vdb.FloatGrid(1.0); g.copyFromArray(np.ascontiguousarray(np.broadcast_to(s.d,s.shape)/s.h).astype(F))
         p,t,q=g.convertToPolygons(isovalue=0.0,adaptivity=0.0)

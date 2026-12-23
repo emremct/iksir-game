@@ -72,7 +72,7 @@ func music(song: String, fade := 1.2, from := 0.0, tape := false) -> void:
 
 ## Background sound of a place, "" for none.
 func ambience(kind: String) -> void:
-	for k in ["birds", "murmur", "static", "sea"]:
+	for k in ["birds", "murmur", "static", "sea", "class", "yard", "street"]:
 		var on: bool = k == kind
 		if on and not _loops.has(k):
 			_loops[k] = _player("Fx")
@@ -109,7 +109,10 @@ func fx(name_: String, db := 0.0, pitch := 1.0) -> AudioStreamPlayer:
 
 
 func step(_who: Node3D, squeaky: bool, loud: float) -> void:
-	fx(("squeak%d" % (randi() % 3)) if squeaky else ("step%d" % (randi() % 4)), linear_to_db(loud) - 6.0, randf_range(0.92, 1.1))
+	var tiles := Look.zone_at(_who.global_position) in ["hall", "class", "kantin"]
+	fx(("squeak%d" % (randi() % 3)) if squeaky else (("step_tile%d" if tiles else "step%d") % (randi() % 4)), linear_to_db(loud) - 6.0, randf_range(0.92, 1.1))
+	if randi() % 3 == 0:
+		fx("cloth%d" % (randi() % 3), linear_to_db(loud) - 8.0, randf_range(0.9, 1.1))
 
 
 func say(id: String) -> float:

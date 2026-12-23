@@ -72,6 +72,7 @@ func title() -> void:
 	pot.magic = 1.0
 	pot.bubbling(true)
 	g.shot(Vector3(1.12, 1.28, 5.25), Vector3(3.45, 1.36, 5.62), 46.0, Vector3(0.15, 0.03, 0.45), 26.0)
+	await _opening()
 	Sound.music("title")
 	Sound.ambience("murmur")
 	var list := [["Oyna", "new"]]
@@ -84,6 +85,7 @@ func title() -> void:
 	g.ui.logo()
 	g.ui.move_turn_up()
 	g.ui.fade(0.0, 0.8)
+	_online()
 	# opening the page with ?bolum=4 starts at chapter 4
 	if OS.has_feature("web") and not _jumped:
 		_jumped = true
@@ -119,6 +121,25 @@ func title() -> void:
 					await _leave_title()
 					run(int(id.substr(2)))
 					return
+
+
+## The page has its own opening (web/intro): wait until somebody presses the button there.
+func _opening() -> void:
+	if not OS.has_feature("web") or _jumped:
+		return
+	while str(JavaScriptBridge.eval("String(window.iksirStarted)")) == "false":
+		await get_tree().create_timer(0.1).timeout
+
+
+## The three come online while the menu is open.
+func _online() -> void:
+	for q: Array in [["emre", "Paslı Makas - son ses"], ["onur", "~ uyuyorum dokunmayın ~"], ["omer", "ÖSS'ye 247 gün kaldı"]]:
+		await get_tree().create_timer(2.6).timeout
+		if not is_inside_tree() or not g.ui.in_menu():
+			return
+		Sound.fx("messenger", -9.0)
+		g.ui.toast(q[0], q[1])
+		await get_tree().create_timer(3.4).timeout
 
 
 func title_menu_again(list: Array) -> void:
@@ -161,6 +182,12 @@ func run(chapter: int) -> void:
 		g.world.show_street(chapter == CHAPTERS.size())
 		_hang_picture()
 		g.begin_scene()
+		if g.speed_up <= 1.0:
+			g.ui.fade(1.0, 0.0)
+			Sound.music("", 0.4)
+			Sound.ambience("")
+			Sound.fx("tape_in", -10.0)
+			await g.ui.title_card("%d. bölüm" % chapter, CHAPTERS[chapter - 1])
 		match chapter:
 			1: await oath()
 			2: await corner()
@@ -270,7 +297,7 @@ func _rows() -> void:
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		for i in mm.mesh.get_surface_count():
 			var name_ := mm.mesh.surface_get_material(i).resource_name
-			var m := Look.material("actor" if name_.begins_with("body") or name_.is_empty() else ("eye" if name_.begins_with("eye") else "mouth"))
+			var m := Look.material("eye" if name_.begins_with("eye") else "actor")
 			Look.apply_light([m], light)
 			mm.mesh.surface_set_material(i, m)
 			m.resource_name = name_
@@ -281,7 +308,7 @@ func _rows() -> void:
 func oath() -> void:
 	var u := g.ui
 	Sound.music("")
-	Sound.ambience("birds")
+	Sound.ambience("yard")
 	_rows()
 	add_prop("podium", Vector3(-11.45, 0, 13.0), PI / 2)
 	var cafer := g.place("cafer", Vector3(-12.15, 0, 11.7), PI / 2, "back")
@@ -427,7 +454,8 @@ func corner() -> void:
 				_hang_picture(ImageTexture.create_from_image(sk.image))
 				Sound.fx("tab")
 				g.shot(Vector3(3.55, 1.45, 4.75), Vector3(5.0, 1.37, 4.62), 40.0, Vector3(0.25, 0, 0), 5.0)
-				await g.say("resim3", 1.2)
+				await g.say("resim3", 0.9)
+				await g.snap("duvardaki eser")
 			"radio":
 				await _listen()
 	await u.fade(1.0, 0.5)
@@ -503,6 +531,8 @@ func dance() -> void:
 		b.groove = 0.0
 		b.pose("d5", 14.0)
 	Sound.fx("cheer")
+	await g.wait(0.35)
+	await g.snap("ders boştu")
 	await u.stars(n, "Pist sizin!")
 	# somebody has been watching from the door
 	for b: Actor in boys:
@@ -558,6 +588,7 @@ func coins() -> void:
 	g.shot(Vector3(1.15, 1.45, 5.5), Vector3(3.55, 1.0, 5.55), 46.0, Vector3(0.2, 0, 0), 6.0)
 	onur.pose_mix("point_up", "sit", 12.0)
 	onur.smile = 0.9
+	Sound.fx("sms", -8.0)
 	await g.say("para3", 0.2)
 	await u.fade(1.0, 0.3)
 	g.place("onur", Vector3(1.55, 0, 5.2), Game.W)
@@ -586,7 +617,7 @@ func coins() -> void:
 	g.end_scene()
 	await g.play_as(onur)
 	_money()
-	u.hint("Herkesten 25 kuruş iste. Altı tane 1,5 lira eder!", 6.0)
+	u.hint("Milletten 25 kuruş iste. Altı tane, 1,50 YTL.", 6.0)
 	u.fade(0.0, 0.5)
 	await _free_roam(func() -> bool: return have.money >= PRICE)
 	spots.clear()
@@ -602,7 +633,7 @@ func coins() -> void:
 
 func _money(say_goal := true) -> void:
 	if say_goal:
-		g.ui.goal("Sosisli parası: %s / 1,50 lira" % ("%.2f" % (have.money * 0.25)).replace(".", ","))
+		g.ui.goal("Sosisli parası: %s / 1,50 YTL" % ("%.2f" % (have.money * 0.25)).replace(".", ","))
 	var l := []
 	for i in PRICE:
 		l.append(["coin", i < have.money])
@@ -774,7 +805,8 @@ func _buy() -> void:
 	await g.say("sos7", 0.2)
 	k.pose("offer")
 	k.gaze = o
-	await g.say("sos8", 0.6)
+	await g.say("sos8", 0.4)
+	await g.snap("ah sosislim")
 	await u.fade(1.0, 0.5)
 	g.end_scene()
 
@@ -969,7 +1001,7 @@ func _roam_extras() -> void:
 	var dt := get_process_delta_time()
 	var pl := g.player
 	var p := pl.global_position
-	Sound.ambience("birds" if Look.zone_at(p) == "outside" else "murmur")
+	Sound.ambience("yard" if Look.zone_at(p) == "outside" else "murmur")
 	for w: Dictionary in _walkers:
 		var a: Actor = w.a
 		if w.wait > 0.0:
@@ -1068,7 +1100,7 @@ func _canteen() -> void:
 func formula() -> void:
 	var u := g.ui
 	Sound.music("work")
-	Sound.ambience("")
+	Sound.ambience("class")
 	g.place("omer", Vector3(-2.75, 0, 5.3), Game.W, "folded")
 	g.place("onur", Vector3(-2.8, 0, 4.6), Game.W, "idle")
 	var emre := g.place("emre", Vector3(-4.45, 0.12, 1.42), Game.W + 0.5, "write")
@@ -1148,6 +1180,7 @@ func mixing() -> void:
 	_p("emre").pose_mix("cheer", "sit", 12.0)
 	_p("emre").smile = 1.0
 	await g.say("emre5")
+	await g.snap("dâhiler iş başında")
 	await u.stars(n, "İksir hazır!")
 	await u.fade(1.0, 0.4)
 	g.end_scene()
@@ -1291,6 +1324,7 @@ func drink() -> void:
 	var two := func() -> void: g.shot(Vector3(-3.0, 1.35, 3.0), Vector3(-3.08, 1.28, 5.4), 42.0, Vector3(0, 0, 0.15), 6.0)
 	two.call()
 	await g.say("emre9", 0.4)
+	await g.snap("onur nerede?")
 	g.shot(Vector3(-3.55, 0.42, 4.6), Vector3(-3.1, 0.05, 3.5), 36.0, Vector3(0.12, -0.05, -0.25), 4.0)
 	await g.say("omer10", 0.5)
 	two.call()
@@ -1384,7 +1418,7 @@ func _in_hand(a: Actor, t: Node3D) -> void:
 func flying() -> void:
 	var u := g.ui
 	Sound.music("idle")
-	Sound.ambience("birds")
+	Sound.ambience("yard")
 	var omer := g.place("omer", Vector3(0.78, 0, 10.62), 0.0, "sit_bench")
 	var emre := g.place("emre", Vector3(1.62, 0, 10.62), 0.0, "sit_bench")
 	omer.seat = 0.465
@@ -1413,6 +1447,7 @@ func flying() -> void:
 	emre.gaze = toast
 	await g.wait(1.0)
 	emre.mood = 1.0
+	await g.snap("uçan sosisli (gerçek)")
 	await g.say("e2", 0.3)
 	omer.gaze = toast
 	await g.wait(0.8)
@@ -1560,7 +1595,7 @@ func taksim() -> void:
 	g.end_scene()
 	m.set_process(true)
 	await m.play()
-	Sound.ambience("")
+	Sound.ambience("street")
 	g.begin_scene()
 	m.set_process(false)
 	# Taksim
@@ -1576,19 +1611,44 @@ func taksim() -> void:
 	await g.say("yol18", 0.3)
 	boys[0].gaze = boys[1]
 	boys[2].gaze = boys[1]
-	await g.say("yol19", 0.6)
+	await g.say("yol19", 0.4)
+	# one for the album
+	var last := [Vector3(-2.52, 11.0, -103.5), Vector3(-1.90, 11.0, -103.3), Vector3(-1.30, 11.0, -103.5)]
+	for i in 3:
+		g.place(boys[i].who, o + last[i], PI + [-0.22, 0.0, 0.22][i], ["thumbs_up", "slouch", "cheer"][i])
+		boys[i].smile = 1.0
+		boys[i].gaze_at = o + Vector3(-1.9, 12.45, -106.0)
+	Sound.fx("camera_on", -6.0)
+	g.shot(o + Vector3(-1.9, 12.45, -105.9), o + Vector3(-1.9, 12.12, -103.4), 44.0)
+	await g.wait(1.3)
+	Sound.fx("shutter")
+	await g.snap("taksim, akşam")
+	if not g.skipping:
+		u._fade.color = Color(1, 1, 1, 1)
+		await g.wait(0.12)
+		u._fade.color = Color(1, 1, 1, 0)
+		u._fade.color = Color(0.01, 0.015, 0.03, 0)
+	await g.wait(0.7)
+	for b in boys:
+		b.gaze_at = Vector3.INF
+		b.pose("idle")
 	g.glide(o + Vector3(0.6, 14.6, -93.0), o + Vector3(0, 13.4, -117.0), 48.0, 6.0)
 	for b in boys:
 		b.gaze = null
 	await g.say("yol20", 0.8)
-	Sound.fx("end")
-	await u.card("SON", 2.4)
-	Sound.music("title")
+	Sound.fx("tape_stop", -6.0)
+	Sound.music("end_theme", 0.8)
+	Sound.ambience("")
+	if g.speed_up <= 1.0:
+		await u.fade(1.0, 1.0)
+		if not g.photos.is_empty():
+			await u.album(g.photos, "13.10.2006")
+		await u.title_card("", "SON", 2.4)
 	await u.card("Ömer · Onur · Emre", 1.8)
-	await u.card("Müdür Cafer · Güzin Hoca · Sedat Hoca", 1.8)
+	await u.card("Müdür Cafer · Güzin Hoca · Sedat Hoca\nHazal · Burak · Recep · Kantinci", 2.2)
 	if g.hava > 0:
-		await u.card("Onur'un hava puanı: %d" % g.hava, 2.0)
-	await u.card("2008'de bir teneffüste çekilen\n\"İksir\" videosundan", 2.6)
+		await u.card("Onur'un hava puanı: %d" % g.hava, 1.8)
+	await u.card("Bir teneffüste telefonla çekilen\n\"İksir\" videosundan", 2.6)
 	run[0] = false
 
 
