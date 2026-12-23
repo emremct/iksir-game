@@ -11,9 +11,9 @@ def detail(n,amt=1.0,sat=0.0,s=1024):
     """texture divided by its mean: a neutral detail map around 0.5 grey, tinted later in the shader"""
     a=arr(ph(n,s=s)); g=a.mean(2,keepdims=True); a=g+(a-g)*sat; a=a/a.mean((0,1),keepdims=True); return np.clip(.62*(1+(a-1)*amt),0,1)
 save(detail('beige_wall_001',1.2),'wall.jpg'); save(detail('plastered_wall',1.0),'plaster.jpg'); save(detail('terrazzo_tiles',.8,.25),'floor.jpg')
-save(arr(ph('oak_wood_planks'))*1.05,'oak.jpg'); save(arr(ph('plywood'))**.9*1.15,'ply.jpg'); save(detail('clean_asphalt',.9),'asphalt.jpg'); save(detail('concrete_pavers',.8,.4),'pavers.jpg')
+save(arr(ph('oak_wood_planks'))*1.05,'oak.jpg'); save(arr(ph('plywood'))**.9*1.15,'ply.jpg'); save(detail('clean_asphalt',.9),'asphalt.jpg'); save(detail('concrete_pavers',.8,.4),'pavers.jpg'); save(detail('cobblestone_floor_04',1.0,.3),'cobble.jpg')
 save(detail('square_tiled_wall',.0),'white.jpg') if 0 else None
-for n,o in (('beige_wall_001','wall'),('terrazzo_tiles','floor'),('oak_wood_planks','oak'),('fabric_pattern_07','cloth'),('plastered_wall','plaster')):
+for n,o in (('beige_wall_001','wall'),('terrazzo_tiles','floor'),('oak_wood_planks','oak'),('fabric_pattern_07','cloth'),('plastered_wall','plaster'),('cobblestone_floor_04','cobble')):
     ph(n,'nor_gl',512).save(OUT+o+'_n.jpg',quality=90)
 # ---- atlas 2048: rects are written to art/atlas.json in pixels
 S=2048; im=Image.new('RGB',(S,S),(236,230,214)); d=ImageDraw.Draw(im); rects={}
@@ -46,9 +46,9 @@ ctext(x,y+18,w,'TÜRKİYE FİZİKİ HARİTASI',fnt(32),(40,40,60)); ctext(x+60,y
 # kantin sign + menu, year 2008 prices in YTL
 x,y,w,h=cell('kantin',768,512,768,192,(196,38,32)); ctext(x,y-10,w,'KANTİN',fnt(140,'Arial Black.ttf'),(255,246,220))
 x,y,w,h=cell('menu',1536,512,512,640,(38,44,42)); ctext(x,y+22,w,'FİYAT LİSTESİ',fnt(46,'Chalkduster.ttf'),(250,236,170))
-for i,(a,b) in enumerate([('Kaşarlı tost','1,50'),('Karışık tost','2,00'),('Simit','0,50'),('Ayran','0,75'),('Kola','1,00'),('Çay','0,35'),('Gofret','0,40')]): d.text((x+34,y+112+i*66),a,font=fnt(36,'Chalkduster.ttf'),fill=(238,238,230)); d.text((x+378,y+112+i*66),b,font=fnt(36,'Chalkduster.ttf'),fill=(160,230,170))
+for i,(a,b) in enumerate([('Sosisli','1,50'),('Mayonez','bol!'),('Simit','0,50'),('Ayran','0,75'),('Kola','1,00'),('Çay','0,35'),('Gofret','0,40')]): d.text((x+34,y+112+i*66),a,font=fnt(36,'Chalkduster.ttf'),fill=(238,238,230)); d.text((x+378,y+112+i*66),b,font=fnt(36,'Chalkduster.ttf'),fill=(160,230,170))
 ctext(x,y+584,w,'YTL · Veresiye yok!',fnt(28,'Chalkduster.ttf'),(240,150,140))
-x,y,w,h=cell('lise',768,704,768,128,(250,248,240)); ctext(x,y+22,w,'İKSİR LİSESİ',fnt(80),(150,24,30))
+x,y,w,h=cell('lise',768,704,768,128,(250,248,240)); ctext(x,y+4,w,'GAZİOSMANPAŞA',fnt(62),(150,24,30)); ctext(x,y+72,w,'ANADOLU LİSESİ',fnt(42),(150,24,30))
 for i,t in enumerate(['10-A','9-B','ÖĞRETMENLER ODASI','WC','LABORATUVAR','MÜDÜR YRD.']): x,y,w,h=cell('door%d'%i,768+(i%3)*256,832+(i//3)*64,256,64,(28,62,120)); ctext(x,y+(12 if len(t)<8 else 20),w,t,fnt(34 if len(t)<8 else 19),(255,255,255))
 # notice sheets
 P=[('SESSİZ OLALIM',(255,240,150)),('GEZİ KULÜBÜ',(190,225,250)),('SINAV TAKVİMİ',(250,250,245)),('SATRANÇ',(250,205,205)),('KAYIP KALEM',(215,245,205)),('BİLİM FUARI',(230,215,250))]

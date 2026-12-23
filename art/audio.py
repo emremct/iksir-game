@@ -34,7 +34,7 @@ class Track:
         h=IR(room,bright); h/=np.sqrt((h**2).sum(0)); y=s.x+np.stack([fftconvolve(s.w[:,c],h[:,c])[:len(s.x)] for c in(0,1)],1)*.8
         if loop: y[:len(y)-s.n]+=y[s.n:]; y=y[:s.n]
         else: y=y[:s.n]; k=int(SR*.05); y[-k:]*=np.linspace(1,0,k)[:,None]
-        y=np.tanh(y/np.abs(y).max()*1.25)/np.tanh(1.25)*peak; sf.write(OUT+name+'.ogg',y.astype(np.float32),SR,format='OGG',subtype='VORBIS'); print(name,round(len(y)/SR,1))
+        y=np.tanh(y/np.abs(y).max()*1.25)/np.tanh(1.25)*peak; f=sf.SoundFile(OUT+name+'.ogg','w',SR,y.shape[1],format='OGG',subtype='VORBIS'); [f.write(y[i:i+SR].astype(np.float32)) for i in range(0,len(y),SR)]; f.close(); print(name,round(len(y)/SR,1))
 def seq(T,part,ins,bt,total,g,p=0,wet=.25,start=0,hum=.006):
     t=start;i=0
     while t<total-1e-6:

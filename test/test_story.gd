@@ -1,5 +1,5 @@
 extends GutTest
-## Plays the whole game with the bot, eight times faster than a person would, and checks the stealth rules.
+## Walking, stealth and the first four small games, played with fingers. The story itself: test_play_a.gd and test_play_b.gd.
 
 var g: Game
 
@@ -36,23 +36,8 @@ func _start(chapter: int) -> void:
 	assert_true(await _until(skip, 20.0, false), "controls given to the player")
 
 
-func test_whole_story_to_the_end() -> void:
-	g.reached = 0
-	g.finished = false
-	Engine.time_scale = 6.0
-	g.ui.chosen.emit("ch1")
-	var seen := {}
-	var done := func() -> bool:
-		seen[g.reached] = true
-		if g.in_scene and g.reached in [1, 6, 8]:
-			g.skipping = true
-		return g.finished
-	assert_true(await _until(done, 110.0), "reached the end, stopped in chapter %d" % g.reached)
-	assert_eq(seen.size() - int(seen.has(0)), 8, "all chapters were seen")
-
-
 func test_walls_hold_the_player() -> void:
-	await _start(2)
+	await _start(5)
 	g.player.put(Vector3(-3.05, 0, 5.2), 0.0)
 	g.ui.auto_stick = Vector2(0, -1)
 	await wait_seconds(2.0)
@@ -64,7 +49,7 @@ func test_walls_hold_the_player() -> void:
 
 
 func test_shoes_are_only_noticed_when_they_walk() -> void:
-	await _start(7)
+	await _start(11)
 	var s: StealthGame = g.find_children("*", "StealthGame", true, false)[0] if not g.find_children("*", "StealthGame", true, false).is_empty() else null
 	if s == null:
 		for n in g.get_children():
@@ -85,7 +70,7 @@ func test_mistakes_in_the_formula_cost_a_star_not_the_game() -> void:
 
 
 func _start_formula() -> void:
-	g.ui.chosen.emit("ch3")
+	g.ui.chosen.emit("ch7")
 	var f := [null]
 	var ready := func() -> bool:
 		g.skipping = g.in_scene
@@ -111,7 +96,7 @@ func _finger(index: int, at: Vector2, down: bool) -> void:
 
 
 func test_pouring_works_with_any_finger_number() -> void:
-	g.ui.chosen.emit("ch4")
+	g.ui.chosen.emit("ch8")
 	var f := [null]
 	var ready := func() -> bool:
 		g.skipping = g.in_scene

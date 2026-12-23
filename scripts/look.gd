@@ -2,7 +2,8 @@ class_name Look
 extends RefCounted
 ## Shared materials, and the light that people and things stand in (read from maps baked in Blender).
 
-const EXPO := {"class": 2.5, "hall": 2.7, "kantin": 2.4, "outside": 0.62}
+const EXPO := {"class": 2.5, "hall": 2.7, "kantin": 2.4, "outside": 0.62, "street": 1.2}
+const STREET := Vector3(600, 0, 0) ## where the evening street stands, far from the school
 const ROOMS := { # bounds and the point the reflection was rendered from
 	"class": [Vector3(-5, 0, 0), Vector3(5, 3.2, 7), Vector3(0, 1.5, 3.5)],
 	"hall": [Vector3(-14, 0, -3.2), Vector3(16, 3.2, -0.2), Vector3(0, 1.5, -1.7)],
@@ -10,10 +11,12 @@ const ROOMS := { # bounds and the point the reflection was rendered from
 }
 const SUN := Vector3(0.626857, 0.54075, 0.560927)
 const AIR := Vector3(0.62, 0.76, 0.95)
+const DUSK := Vector3(-0.80, 0.30, 0.52) ## towards the evening sun over the street
 
 static var _direct: Image
 static var _soft: Image
 static var _shaders := {}
+static var _street: Array = []
 
 
 static func shader(name: String) -> Shader:
@@ -40,6 +43,8 @@ static func texture(name: String) -> Texture2D:
 
 ## Which part of the school a point is in.
 static func zone_at(p: Vector3) -> String:
+	if p.x > 300.0:
+		return "street"
 	if p.y > -1.0 and p.y < 3.2:
 		if p.x > -5.1 and p.x < 5.1 and p.z > -0.1 and p.z < 7.1:
 			return "class"
@@ -65,6 +70,8 @@ static func _read(img: Image, p: Vector2) -> Vector3:
 
 ## Light at a point: [direct, soft, direction it comes from, exposure].
 static func light_at(p: Vector3) -> Array:
+	if p.x > 300.0:
+		return _street_light(p - STREET)
 	if _direct == null:
 		_direct = (load("res://assets/light/probe_direct.png") as Texture2D).get_image()
 		_soft = (load("res://assets/light/probe_indirect.png") as Texture2D).get_image()
@@ -94,9 +101,25 @@ static func light_at(p: Vector3) -> Array:
 		d = d.lerp(Vector3.ONE * d.y, 0.5) * 1.25
 	else:
 		# the baked direct light holds the sky as well as the sun; the sky reaches every side
-		s = s * 1.35 + d * 0.38
+		s = s * 1.6 + d * 0.48
 		d *= 0.85
 	return [d, s, room.normalized().lerp(SUN, sunny).normalized(), EXPO[zone]]
+
+
+## The street has a strip of light samples, one row a metre.
+static func _street_light(p: Vector3) -> Array:
+	if _street.is_empty():
+		_street = (load("res://assets/light/street.json") as JSON).data
+	var j := clampf(-p.z + 9.75, 0.0, _street.size() - 1.01)
+	var i := clampf((p.x + 1.5) / 2.0, 0.0, 2.99)
+	var at := func(a: int, b: int) -> Vector3:
+		var q: Array = _street[a][b]
+		return Vector3(q[0], q[1], q[2])
+	var a: Vector3 = (at.call(int(j), int(i)) as Vector3).lerp(at.call(int(j), int(i) + 1), i - int(i))
+	var b: Vector3 = (at.call(int(j) + 1, int(i)) as Vector3).lerp(at.call(int(j) + 1, int(i) + 1), i - int(i))
+	var c := a.lerp(b, j - int(j))
+	c = c.lerp(Vector3.ONE * (c.x * 0.3 + c.y * 0.55 + c.z * 0.15), 0.35)
+	return [c * Vector3(0.95, 0.80, 0.62), c * 0.95 + Vector3(0.02, 0.025, 0.05), Vector3(-0.35, 0.72, 0.60).normalized(), EXPO.street]
 
 
 static func apply_light(mats: Array, l: Array) -> void:

@@ -16,6 +16,7 @@ var skipping := false ## true while a cutscene is being skipped
 var in_scene := false
 var reached := 0
 var finished := false
+var hava := 0 ## how cool Onur was in front of the teachers
 var saving := true ## tests leave the player's save alone
 var speed_up := 1.0 ## tests run the story faster
 var goal_at := Vector3.INF
@@ -54,13 +55,16 @@ func _ready() -> void:
 	add_child(cine)
 	player = Player.create(ui)
 	add_child(player)
-	for n in ["omer", "onur", "emre", "hoca", "kantinci", "elif", "mert"]:
+	for n in ["omer", "onur", "emre", "cafer", "guzin", "sedat", "kantinci", "elif", "mert", "zeynep", "can", "burak"]:
 		people[n] = Actor.create(n)
 		add_child(people[n])
 	ui.chosen.connect(_chosen)
 	var c := ConfigFile.new()
 	if c.load(SAVE) == OK:
 		reached = int(c.get_value("game", "reached", 0))
+		hava = int(c.get_value("game", "hava", 0))
+		if int(c.get_value("game", "version", 1)) < 2: # the first version had eight chapters
+			reached = [0, 4, 5, 7, 8, 9, 10, 11, 12][clampi(reached, 0, 8)]
 		finished = bool(c.get_value("game", "finished", false))
 		Sound.music_on = bool(c.get_value("game", "music", true))
 	story = Story.new()
@@ -79,6 +83,8 @@ func save(chapter: int) -> void:
 		return
 	var c := ConfigFile.new()
 	c.set_value("game", "reached", reached)
+	c.set_value("game", "version", 2)
+	c.set_value("game", "hava", hava)
 	c.set_value("game", "finished", finished)
 	c.set_value("game", "music", Sound.music_on)
 	c.save(SAVE)
@@ -89,6 +95,7 @@ func _chosen(id: String) -> void:
 		"skip":
 			if in_scene:
 				skipping = true
+				ui.ask_stop = true
 				Sound.hush()
 		"pause":
 			if not get_tree().paused:
@@ -235,6 +242,13 @@ func shot(from: Vector3, to: Vector3, fov := 40.0, drift := Vector3.ZERO, secs :
 
 
 ## Moves the film camera from where it is.
+## Puts the camera somewhere at once, for games that move it themselves.
+func cam_to(from: Vector3, to: Vector3, fov: float) -> void:
+	cine.global_transform = view(from, to)
+	if absf(cam.fov - fov) > 0.05:
+		_fov(fov, 0.0)
+
+
 func glide(from: Vector3, to: Vector3, fov: float, secs: float) -> void:
 	if skipping or secs <= 0.0:
 		shot(from, to, fov)
@@ -328,6 +342,7 @@ func place(who: String, at: Vector3, yaw: float, pose := "idle") -> Actor:
 	a.gaze = null
 	a.gaze_at = Vector3.INF
 	a.steps_loud = 0.0
+	a.groove = 0.0
 	a.pose(pose, 100.0)
 	a.settle()
 	return a
@@ -343,6 +358,7 @@ func hide_all() -> void:
 		a.smile = 0.2
 		a.mood = 0.0
 		a.steps_loud = 0.0
+		a.groove = 0.0
 
 
 ## Where a screen point meets a flat plane at height y (or, with `x_plane`, the wall x = value).

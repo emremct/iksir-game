@@ -2,7 +2,7 @@ class_name MixGame
 extends Node3D
 ## Making the potion: pour the cola to the line, shake in chalk, drop in the crumbs, stir.
 
-const CUP := Vector3(-2.2, 0.741, 3.6)
+const CUP := Vector3(2.85, 0.741, 5.6)
 const HAND_Y := 0.98
 
 var g: Game

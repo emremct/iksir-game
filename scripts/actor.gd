@@ -21,9 +21,29 @@ const POSES := {
 	"shrug": {"uarmL": [-10, 0, -4], "uarmR": [-10, 0, 4], "farmL": [-70, -50, 0], "farmR": [-70, 50, 0], "head": [0, 0, 9]},
 	"folded": {"uarmL": [-34, 0, -26], "uarmR": [-34, 0, 26], "farmL": [-82, 0, -72], "farmR": [-76, 0, 70]},
 	"back": {"uarmL": [22, 0, -26], "uarmR": [22, 0, 26], "farmL": [-30, 0, -50], "farmR": [-30, 0, 50], "chest": [-4, 0, 0]},
-	"eat": {"uarmR": [-60, 0, 20], "farmR": [-120, 0, 26], "fingR": [-50, 0, 0], "head": [6, 0, 0]},
+	"attention": {"uarmL": [2, 0, -36], "uarmR": [2, 0, 36], "farmL": [-8, 0, 0], "farmR": [-8, 0, 0], "chest": [-5, 0, 0]},
+	"slouch": {"spine": [7, 0, 3], "chest": [6, 0, 0], "neck": [6, 0, 0], "head": [-4, 0, 9], "uarmL": [16, 0, -24], "uarmR": [16, 0, 24], "farmL": [-46, 0, -18], "farmR": [-46, 0, 18], "fingL": [-40, 0, 0], "fingR": [-40, 0, 0]},
+	"eyeroll": {"uarmL": [-34, 0, -26], "uarmR": [-34, 0, 26], "farmL": [-82, 0, -72], "farmR": [-76, 0, 70], "head": [-17, 16, 13], "chest": [-5, -8, 0]},
+	"waveoff": {"uarmR": [-66, 0, 34], "farmR": [-62, -34, 0], "fingR": [-8, 0, 0], "uarmL": [16, 0, -24], "farmL": [-46, 0, -18], "head": [0, -26, 8], "chest": [0, -14, 0]},
+	"facepalm": {"uarmR": [-72, 0, 40], "farmR": [-134, 0, 50], "fingR": [-14, 0, 0], "head": [18, 0, 0], "neck": [6, 0, 0]},
+	"scold": {"uarmR": [-68, 0, 32], "farmR": [-52, 0, 8], "fingR": [-46, 0, 0], "uarmL": [24, 0, -2], "farmL": [-34, 0, -78], "spine": [6, 0, 0], "head": [4, 0, 0]},
+	"hips": {"uarmL": [24, 0, -2], "uarmR": [24, 0, 2], "farmL": [-34, 0, -78], "farmR": [-34, 0, 78], "chest": [-4, 0, 0]},
+	"heart": {"uarmR": [-24, 0, 36], "farmR": [-96, 0, 64], "uarmL": [16, 0, -24], "farmL": [-30, 0, -10], "chest": [-9, 0, 0], "head": [-9, 0, 0]},
+	"air_guitar": {"uarmL": [-46, 0, 26], "farmL": [-74, 0, -8], "fingL": [-66, 0, 0], "uarmR": [-10, 0, 14], "farmR": [-88, 0, 52], "fingR": [-50, 0, 0], "spine": [-7, 0, -6], "head": [10, 0, -8]},
+	"d0": {"uarmL": [-30, 0, -14], "uarmR": [-30, 0, 14], "farmL": [-96, 0, -14], "farmR": [-96, 0, 14], "fingL": [-66, 0, 0], "fingR": [-66, 0, 0]},
+	"d1": {"uarmL": [-152, 0, -12], "uarmR": [-24, 0, 14], "farmL": [-14, 0, 0], "farmR": [-100, 0, 20], "fingL": [-40, 0, 0], "fingR": [-66, 0, 0], "hips": [0, 14, 5], "chest": [0, -10, -8]},
+	"d2": {"uarmL": [-24, 0, -14], "uarmR": [-152, 0, 12], "farmL": [-100, 0, -20], "farmR": [-14, 0, 0], "fingL": [-66, 0, 0], "fingR": [-40, 0, 0], "hips": [0, -14, -5], "chest": [0, 10, 8]},
+	"d3": {"uarmL": [-6, 0, 38], "uarmR": [-6, 0, -38], "farmL": [-94, 0, 0], "farmR": [-94, 0, 0], "fingL": [-10, 0, 0], "fingR": [-10, 0, 0], "head": [0, 0, 12]},
+	"d4": {"uarmL": [-6, 0, 38], "uarmR": [-6, 0, -38], "farmL": [86, 0, 0], "farmR": [-94, 0, 0], "fingL": [-10, 0, 0], "fingR": [-10, 0, 0], "head": [0, 24, -8], "chest": [0, 8, 0]},
+	"d5": {"uarmL": [-158, 0, -16], "uarmR": [-158, 0, 16], "farmL": [-26, 0, 0], "farmR": [-26, 0, 0], "fingL": [-70, 0, 0], "fingR": [-70, 0, 0], "head": [-14, 0, 0]},
+	"trip": {"uarmL": [-60, 0, 34], "uarmR": [-20, 0, -30], "farmL": [-20, 0, 0], "farmR": [-40, 0, 0], "spine": [18, 0, 12], "head": [10, 0, 10]},
+	"smoke": {"uarmR": [-39, 0, 44], "farmR": [-108, 22, 58], "fingR": [-20, 0, 0], "head": [-3, 0, 0], "uarmL": [14, 0, -24], "farmL": [-44, 0, -18]},
+	"cig": {"uarmR": [-10, 0, 27], "farmR": [-58, 0, 8], "fingR": [-26, 0, 0], "uarmL": [14, 0, -24], "farmL": [-44, 0, -18]},
+	"pass": {"uarmR": [-62, 0, 4], "farmR": [-30, 0, 0], "fingR": [-26, 0, 0]},
+	"eat": {"uarmR": [-45, 0, 40], "farmR": [-88, 12, 62], "fingR": [-50, 0, 0], "head": [6, 0, 0]},
 }
 const HEAD_TURN := 62.0
+const IRIS := {"elif": Color(0.30, 0.36, 0.20), "mert": Color(0.33, 0.22, 0.12), "guzin": Color(0.24, 0.34, 0.22), "zeynep": Color(0.20, 0.32, 0.44), "sedat": Color(0.26, 0.30, 0.36)}
 
 var who := ""
 var skel: Skeleton3D
@@ -48,6 +68,8 @@ var talk: Array = [] ## loudness of the line being spoken, 20 values a second
 var talk_time := 0.0
 var steps_loud := 0.0
 var hand_r: BoneAttachment3D
+var groove := 0.0 ## how much the body bounces to the music
+var beat := 0.0 ## the music in beats, set by the dance
 static var calm := false ## while somebody plays, the others may move a little less smoothly
 var led := false ## the one the player walks
 var _seen: VisibleOnScreenNotifier3D
@@ -111,11 +133,11 @@ func _ready() -> void:
 				continue
 			if kind.begins_with("eye"):
 				eye = s
-				if who in ["elif", "mert"]:
-					s.set_shader_parameter("iris", Color(0.30, 0.36, 0.20) if who == "elif" else Color(0.33, 0.22, 0.12))
+				if IRIS.has(who):
+					s.set_shader_parameter("iris", IRIS[who])
 			elif kind.begins_with("mouth"):
 				mouth = s
-				if who in ["hoca", "kantinci"]:
+				if who in ["cafer", "kantinci", "sedat"]:
 					s.set_shader_parameter("wide", 0.42)
 			mats.append(s)
 			m.set_surface_override_material(i, s)
@@ -262,7 +284,7 @@ func _animate(dt: float) -> void:
 		var g := sin(_time * 3.1)
 		var h := sin(_time * 2.3 + 1.0)
 		add.head += Vector3(-loud * 5.0 + g * 2.0, h * 4.0, g * 2.5)
-		if _pose in ["idle", "sit", "sit_bench", "shrug"]:
+		if _pose in ["idle", "sit", "sit_bench", "shrug", "slouch"]:
 			add.farmR = Vector3(-34 - 16 * g, 0, -10 * h) * 0.9
 			add.uarmR += Vector3(-16 - 6 * h, 0, 0)
 			add.farmL = Vector3(-14 + 10 * h, 0, 6 * g)
@@ -284,6 +306,17 @@ func _animate(dt: float) -> void:
 		add.spine = Vector3(lerpf(2.0, 9.0, run) * _walk, 0, 0)
 		add.chest = Vector3(0, sin(_phase) * 7.0 * _walk, 0)
 		add.hips = Vector3(0, -sin(_phase) * 6.0 * _walk, cos(_phase) * 2.0 * _walk)
+	# bouncing to the beat
+	if groove > 0.0 and not sitting:
+		var down := (0.5 + 0.5 * cos(beat * TAU)) * groove
+		var side_ := sin(beat * PI) * groove
+		for s: String in ["L", "R"]:
+			add["thigh" + s] = Vector3(-24 * down, 0, (6 if s == "L" else -6) * groove)
+			add["shin" + s] = Vector3(46 * down, 0, 0)
+			add["foot" + s] = Vector3(-22 * down, 0, 0)
+		add.hips = add.get("hips", Vector3.ZERO) + Vector3(0, side_ * 7.0, side_ * 5.0)
+		add.spine = add.get("spine", Vector3.ZERO) + Vector3(5.0 * down, 0, -side_ * 7.0)
+		add.head += Vector3(11.0 * down, 0, side_ * 5.0)
 	# head and eyes follow what they look at
 	var aim := Vector2.ZERO
 	var at := gaze_at
@@ -324,14 +357,14 @@ func _animate(dt: float) -> void:
 	var want := 0.0
 	if sitting:
 		want = seat + 0.095 - _leg
-	elif _walk > 0.0:
+	elif _walk > 0.0 or groove > 0.0:
 		var low := 0.0
 		for s: String in ["L", "R"]:
 			var a := deg_to_rad((add["thigh" + s] as Vector3).x)
 			var b := a + deg_to_rad((add["shin" + s] as Vector3).x)
 			low = maxf(low, _thigh * cos(a) + (_leg - _thigh - 0.09) * cos(b))
 		want = low - (_leg - 0.09)
-	_hip = lerpf(_hip, want, 1.0 if _walk > 0.0 and not sitting else k)
+	_hip = lerpf(_hip, want, 1.0 if (_walk > 0.0 or groove > 0.0) and not sitting else k)
 	skel.set_bone_pose_position(_bone.hips, _rest.hips.origin + Vector3(0, _hip, 0))
 	# mouth and eyes
 	_open = lerpf(_open, clampf(loud * 0.95, 0.0, 1.0), 1.0 - exp(-24.0 * dt))

@@ -1,32 +1,40 @@
 # İksir
 
 A small 3D story game for phones, made from a video three friends filmed in one school break in 2008.
-Ömer, Onur and Emre decide to make a potion of invisibility. It works on Onur. Almost.
+Ömer, Onur and Emre decide to make a potion of invisibility at Gaziosmanpaşa Anadolu Lisesi. It works on Onur. Almost.
 
 **Play:** https://emremct.github.io/iksir-game/ (turn the phone sideways; it also runs on a computer)
 
 | | |
 |---|---|
 | ![Story](screens/story.jpg) | ![Corridor](screens/corridor.jpg) |
-| ![Yard](screens/yard.jpg) | ![Invisible Onur](screens/shoes.jpg) |
+| ![Dance](screens/dance.jpg) | ![Invisible Onur](screens/shoes.jpg) |
+| ![Arguing](screens/argue.jpg) | ![The Galata tower](screens/taksim.jpg) |
 
 ## The chapters
 
-1. **Fikir**: a boring break and an idea
-2. **Malzemeler**: walk through the school and find chalk, eraser crumbs, a cup and two colas
-3. **Formül**: remember the order of the signs on the blackboard
-4. **Karışım**: pour, shake, drop, stir
-5. **Kura**: who has to drink it?
-6. **İksir**: Onur drinks
-7. **Görünmez**: you are a pair of shoes; stand still when somebody looks
-8. **Son**
+1. **Andımız**: 2008, last year of school, all three are eighteen. The morning oath in the yard
+2. **Arka Köşe**: their corner in the back row. Fill in a cartoon magazine, draw the headmaster, find three bands on the radio
+3. **Dans**: a rhythm game to Emre's tape, until Güzin Hoca comes in
+4. **Fikir**: a boring break and an idea
+5. **Malzemeler**: walk through the school and find chalk, eraser crumbs, a cup and two colas
+6. **25 Kuruş**: Onur collects 1.50 lira for a hot dog, a quarter at a time, and drowns it in mayonnaise
+7. **Formül**: remember the order of the signs on the blackboard
+8. **Karışım**: pour, shake, drop, stir
+9. **Kura**: who has to drink it?
+10. **İksir**: Onur drinks
+11. **Görünmez**: you are a pair of shoes; stand still when somebody looks
+12. **Uçan Sosisli**: lunch flies by
+13. **Taksim**: the evening walk from Karaköy up to Taksim, with one cigarette for three at the foot of the Galata tower
+
+In between, Onur argues with every teacher he meets. Quick and cheeky answers make him cooler.
 
 The game is in Turkish, with voices and subtitles.
 
 ## Controls
 
 Left thumb walks, right thumb looks around, the green button uses things. On a computer: WASD or arrow keys, mouse drag, E.
-Add `?bolum=4` to the address to start at chapter 4, or `?fps` to see the speed.
+Add `?bolum=6` to the address to start at chapter 6, or `?fps` to see the speed.
 
 ## Working on it
 
@@ -35,12 +43,12 @@ Godot 4.8, Compatibility renderer. Open `project.godot`.
 - `scripts/story.gd` is the script of the film, chapter by chapter; each mini-game has a file of its own.
 - `art/` holds the Python and Blender scripts that make the school, the people, the baked light, the sounds and the voices.
 - `tools/export.sh` builds the browser version into `build/web`; the published copy is the `gh-pages` branch.
-- Tests (GUT): `godot --path . -s addons/gut/gut_cmdln.gd -gdir=res://test -gexit`. Not with `--headless`: the empty renderer reports an error of its own in the full playthrough.
+- Tests (GUT): `tools/test.sh` runs all test files side by side. Not with `--headless`: the empty renderer reports an error of its own in the full playthrough.
 - Textures must not be VRAM-compressed: Safari's graphics process crashes on, or garbles, compressed uploads.
 
 ## Credits
 
-The school, people, props, music and sound effects were made for this game.
+The school, the street, people, props, posters, cartoons, music and sound effects were made for this game. The bands and the magazine are invented.
 
 | What | From | Licence |
 |---|---|---|
@@ -48,7 +56,7 @@ The school, people, props, music and sound effects were made for this game.
 | Sky3D 2.1 (sky) | Tokisan Games, J. Cuéllar | MIT, see `addons/sky_3d/ThirdParty.md` for its pictures |
 | Phantom Camera 0.12 (cameras) | Marcus Skov | MIT |
 | GUT 9.7 (tests) | Butch Wesley | MIT |
-| `beige_wall_001`, `plastered_wall`, `terrazzo_tiles`, `oak_wood_planks`, `plywood`, `clean_asphalt`, `concrete_pavers`, `fabric_pattern_07` | [Poly Haven](https://polyhaven.com) | CC0 |
+| `beige_wall_001`, `plastered_wall`, `terrazzo_tiles`, `oak_wood_planks`, `plywood`, `clean_asphalt`, `cobblestone_floor_04`, `concrete_pavers`, `fabric_pattern_07` | [Poly Haven](https://polyhaven.com) | CC0 |
 | `Ground037`, `Rock023` | [ambientCG](https://ambientcg.com) | CC0 |
 | Synthetic voices: Piper, model `tr_TR-dfki-medium` | [Piper voices](https://huggingface.co/rhasspy/piper-voices) | CC BY-NC-SA 4.0 |
 

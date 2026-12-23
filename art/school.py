@@ -3,7 +3,7 @@ Blender: x east, y north, z up. The sun side (windows, yard) is -y, which is +z 
 usage: blender -b -P art/school.py -- <zone|all|preview|probe> [samples]"""
 import bpy,bmesh,json,math,os,sys,random,numpy as np
 from mathutils import Vector,Matrix
-R=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); T=R+'/assets/textures/'; AT=json.load(open(R+'/art/atlas.json'))
+R=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); T=R+'/assets/textures/'; AT=json.load(open(R+'/art/atlas.json')); PO=json.load(open(R+'/art/posters.json')); AT.update(PO)
 A=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else ['preview']; MODE=A[0]; SPP=int(A[1]) if len(A)>1 else 128
 SUN=Vector((.6269,-.5609,.5408)).normalized(); H=3.2
 bpy.ops.wm.read_factory_settings(use_empty=True); S=bpy.context.scene
@@ -12,14 +12,16 @@ M={'wall_up':('wall',2.4,(.80,.72,.56),.8,0),'wall_low':('wall',2.4,(.36,.50,.34
  'oak':('oak',1.6,(1.35,1.22,1.0),.38,0),'ply':('ply',1.2,(1.6,1.38,1.1),.5,0),'door':('ply',1.4,(1.35,.82,.48),.42,0),'white':(None,1,(.82,.82,.79),.35,0),'steel':(None,1,(.13,.15,.18),.4,.6),'chrome':(None,1,(.62,.64,.66),.25,.9),
  'plastic_blue':(None,1,(.05,.16,.42),.4,0),'red':(None,1,(.55,.035,.03),.35,0),'dark':(None,1,(.035,.04,.05),.3,0),'curtain':('cloth_n',1,(.86,.76,.56),.95,0),'atlas':('atlas',0,(1,1,1),.6,0),'lamp':(None,1,(1,1,1),.5,0),
  'facade':('plaster',2.4,(.88,.74,.52),.85,0),'facade2':('plaster',2.4,(.62,.24,.16),.85,0),'asphalt':('asphalt',4,(.235,.222,.205),.9,0),'pavers':('pavers',2.4,(.50,.46,.42),.85,0),'paint':(None,1,(.85,.85,.80),.7,0),'paint_y':(None,1,(.85,.58,.08),.7,0),
- 'window_dark':(None,1,(.06,.09,.13),.08,0),'grass':(None,1,(.13,.19,.055),.95,0),'cork':('ply',.5,(1.9,1.25,.70),.95,0),'bark':('ply',.6,(.30,.21,.14),.9,0),'green':(None,1,(.05,.25,.12),.5,0),'soil':(None,1,(.10,.06,.035),.95,0),'leafy':(None,1,(.10,.20,.05),.7,0)}
+ 'window_dark':(None,1,(.06,.09,.13),.08,0),'grass':(None,1,(.13,.19,.055),.95,0),'cork':('ply',.5,(1.9,1.25,.70),.95,0),'bark':('ply',.6,(.30,.21,.14),.9,0),'green':(None,1,(.05,.25,.12),.5,0),'soil':(None,1,(.10,.06,.035),.95,0),'leafy':(None,1,(.10,.20,.05),.7,0),
+ 'posters':('posters',0,(1,1,1),.55,0),'rug':('cloth_n',1,(.34,.055,.06),.95,0),'rug2':('cloth_n',1,(.75,.58,.32),.95,0),'cush_r':('cloth_n',1,(.62,.07,.06),.95,0),'cush_b':('cloth_n',1,(.06,.20,.50),.95,0),'cush_y':('cloth_n',1,(.80,.50,.07),.95,0),'bulb':(None,1,(1,.72,.35),.5,0),'tape':(None,1,(.85,.80,.62),.4,0)}
+EM={'lamp':((1,.95,.86),13,3.2),'bulb':((1,.62,.25),9,2.4)}   # colour, strength in the bake, glow in the game
 mats={}
 def mat(n):
     if n in mats: return mats[n]
     tx,sc,c,ro,me=M[n]; m=bpy.data.materials.new(n); m.use_nodes=True; nt=m.node_tree; b=next(x for x in nt.nodes if x.type=='BSDF_PRINCIPLED'); b.inputs['Roughness'].default_value=ro; b.inputs['Metallic'].default_value=0; b.inputs['Base Color'].default_value=(*c,1)
-    if n=='lamp': b.inputs['Emission Color'].default_value=(1,.95,.86,1); b.inputs['Emission Strength'].default_value=13
+    if n in EM: b.inputs['Emission Color'].default_value=(*EM[n][0],1); b.inputs['Emission Strength'].default_value=EM[n][1]
     if tx and tx!='cloth_n':
-        im=nt.nodes.new('ShaderNodeTexImage'); im.image=bpy.data.images.load(T+tx+('.png' if tx=='atlas' else '.jpg'),check_existing=True); mx=nt.nodes.new('ShaderNodeMix'); mx.data_type='RGBA'; mx.blend_type='MULTIPLY'; mx.inputs[0].default_value=1; k=1 if tx in('atlas','oak','ply') else 2.9
+        im=nt.nodes.new('ShaderNodeTexImage'); im.image=bpy.data.images.load(T+tx+('.png' if tx=='atlas' else '.jpg'),check_existing=True); mx=nt.nodes.new('ShaderNodeMix'); mx.data_type='RGBA'; mx.blend_type='MULTIPLY'; mx.inputs[0].default_value=1; k=1 if tx in('atlas','oak','ply','posters') else 2.9
         mx.inputs[7].default_value=(c[0]*k,c[1]*k,c[2]*k,1); nt.links.new(im.outputs[0],mx.inputs[6]); nt.links.new(mx.outputs[2],b.inputs['Base Color'])
     t=nt.nodes.new('ShaderNodeTexImage'); t.name='BAKE'; mats[n]=m; return m
 class Zone:
@@ -50,13 +52,18 @@ def quad(m,a,b,c,d,rect=None):
     """a b c d counter-clockwise from bottom left; rect = name in the atlas"""
     uv=None
     if rect: x,y,w,h=AT[rect]; uv=[[(x,y),(x+w,y),(x+w,y+h),(x,y+h)]]
-    cur.add(m,[a,b,c,d],[[0,1,2,3]],uv)
+    cur.add('posters' if rect in PO else m,[a,b,c,d],[[0,1,2,3]],uv)
 def panel(rect,p,right,w,h,th=.012,frame=None,fw=.03):
     """picture on a wall: p = centre on the wall, right = unit vector to the viewer's right"""
     r=Vector(right); u=Vector((0,0,1)); n=r.cross(u); c=Vector(p)+n*th; e=lambda a,b: tuple(c+r*a+u*b); quad('atlas',e(-w/2,-h/2),e(w/2,-h/2),e(w/2,h/2),e(-w/2,h/2),rect)
     if frame:
         for (a0,b0,a1,b1) in((-w/2-fw,-h/2-fw,w/2+fw,-h/2),(-w/2-fw,h/2,w/2+fw,h/2+fw),(-w/2-fw,-h/2,-w/2,h/2),(w/2,-h/2,w/2+fw,h/2)):
             P=[Vector(p)+r*a+u*b+n*k for k in(0,th+.012) for a,b in((a0,b0),(a1,b0),(a1,b1),(a0,b1))]; cur.add(frame,P,[[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]])
+def poster(rect,p,right,w,h,tilt=0,th=.006):
+    r0=Vector(right); u0=Vector((0,0,1)); n=r0.cross(u0); c=Vector(p)+n*th; r=r0*math.cos(tilt)+u0*math.sin(tilt); u=u0*math.cos(tilt)-r0*math.sin(tilt); e=lambda a,b,k=0: tuple(c+r*a+u*b+n*k); quad('atlas',e(-w/2,-h/2),e(w/2,-h/2),e(w/2,h/2),e(-w/2,h/2),rect)
+    for sx in(-1,1):
+        x,z=sx*(w/2-.02),h/2-.01; quad('tape',e(x-.04,z-.018,.002),e(x+.04,z-.006,.002),e(x+.04,z+.024,.002),e(x-.04,z+.012,.002))
+def pillow(m,lo,hi,rot=0,off=(0,0,0)): box(m,lo,hi,rot,off,min(hi[2]-lo[2],hi[0]-lo[0])*.42)
 def cyl(m,a,b,r,n=10,r2=None,cap=True):
     a,b=Vector(a),Vector(b); r2=r if r2 is None else r2; d=(b-a).normalized(); t=d.orthogonal().normalized(); s=d.cross(t); v=[]; 
     for c,q in((a,r),(b,r2)): v+=[c+(t*math.cos(i*2*math.pi/n)+s*math.sin(i*2*math.pi/n))*q for i in range(n)]
@@ -157,20 +164,36 @@ def classroom():
     # benches: 3 columns, 3 rows; the front middle one is the boys' table (built separately as the hero desk)
     for i,x in enumerate((-2.15,-.35,1.45)):
         for j,y in enumerate((-5.75,-3.6,-1.45)):
-            if (i,j)!=(0,1): bench_desk(x,y)
+            if (i,j)!=(2,0): bench_desk(x,y)
     r=random.Random(4)
-    for x,y in((-2.2,-5.95),(-.4,-3.35),(1.4,-5.5),(1.42,-1.7),(-.35,-1.2)): book(x,y,.737,r.uniform(-.6,.6)+1.57,r.randrange(16)); paper(x+.05,y+.33,.737,1.57+r.uniform(-.3,.3),'note%d'%r.choice((2,2,4)))
-    # hero desk: long table, three stools behind it, boys face -x... placed at the front middle
-    o=(-2.15,-3.6,0); box('oak',(-.30,-1.05,.70),(.30,1.05,.74),off=o,bev=.008); box('oak',(-.27,-1.0,.28),(-.245,1.0,.70),off=o)
+    for x,y in((-2.2,-5.95),(-.4,-3.35),(1.42,-1.7),(-.35,-1.2),(-2.15,-1.3)): book(x,y,.737,r.uniform(-.6,.6)+1.57,r.randrange(16)); paper(x+.05,y+.33,.737,1.57+r.uniform(-.3,.3),'note%d'%r.choice((2,2,4)))
+    # the boys' own table: last row, by the window
+    X,Y=2.9,-5.6; o=(X,Y,0); box('oak',(-.30,-1.05,.70),(.30,1.05,.74),off=o,bev=.008); box('oak',(-.27,-1.0,.28),(-.245,1.0,.70),off=o)
     for s in(-1,1): box('steel',(-.26,s*.96-.02,0),(-.22,s*.96+.02,.70),off=o); box('steel',(.22,s*.96-.02,0),(.26,s*.96+.02,.70),off=o); box('steel',(-.26,s*.96-.02,.0),(.26,s*.96+.02,.035),off=o)
-    box('oak',(.42,-1.05,.425),(.76,1.05,.46),off=o,bev=.008)
-    for s in(-.9,0,.9): box('steel',(.46,s-.02,0),(.49,s+.02,.425),off=o); box('steel',(.69,s-.02,0),(.72,s+.02,.425),off=o)
-    collide((-2.45,-4.65,0),(-1.85,-2.55,.78)); collide((-1.73,-4.65,0),(-1.39,-2.55,.5))
-    book(-2.05,-4.45,.741,1.5,1); book(-2.06,-4.44,.769,1.7,4); paper(-2.2,-2.85,.742,1.5,'note2'); paper(-2.08,-3.0,.743,1.9,'exam',.2,.27) if 0 else None
-    # back wall: cupboard, cork board, map, periodic table, coat hooks
-    for y0 in(-6.7,-5.75): box('ply',(4.55,y0,0),(4.98,y0+.92,1.95),bev=.008); box('door',(4.535,y0+.03,.08),(4.55,y0+.45,1.9),bev=.004); box('door',(4.535,y0+.47,.08),(4.55,y0+.89,1.9),bev=.004); box('chrome',(4.51,y0+.42,.95),(4.535,y0+.435,1.10)); box('chrome',(4.51,y0+.485,.95),(4.535,y0+.50,1.10))
-    collide((4.5,-6.75,0),(5,-4.8,2)); spines(-6.6,-5.9,4.62,1.95,.24,'y',-1,2); 
-    panel('map',(5,-3.35,1.95),(0,-1,0),1.9,1.1,.015,'door'); panel('periodic',(5,-1.25,1.95),(0,-1,0),1.55,.89,.015,'dark',.02)
+    box('oak',(.42,-1.05,.405),(.76,1.05,.44),off=o,bev=.008)
+    for s in(-.9,0,.9): box('steel',(.46,s-.02,0),(.49,s+.02,.405),off=o); box('steel',(.69,s-.02,0),(.72,s+.02,.405),off=o)
+    for k,s in enumerate((-.80,0,.80)): pillow(('cush_y','cush_r','cush_b')[k],(.40,s-.23,.44),(.79,s+.23,.505),off=o)
+    collide((X-.3,Y-1.05,0),(X+.3,Y+1.05,.78)); collide((X+.42,Y-1.05,0),(X+.76,Y+1.05,.5)); book(X+.08,Y-.92,.741,1.5,1); book(X+.07,Y-.91,.769,1.7,4)
+    # ... and the corner behind it: posters, speakers, a rug, cushions, a string of lights
+    w=5-.004
+    for q,yy,zz,ww,tl in(('poster0',-6.42,1.93,.60,-.03),('poster1',-5.72,2.02,.58,.025),('poster2',-5.03,1.90,.60,-.015),('poster3',-4.37,2.0,.56,.04)): poster(q,(w,yy,zz),(0,-1,0),ww,ww*1.397,tl)
+    poster('corner',(w,-5.72,2.68),(0,-1,0),.46,.2875,-.03); poster('mag1',(w,-5.38,1.33),(0,-1,0),.17,.23,.09)
+    for yy in(-6.62,-4.42): box('dark',(4.60,yy-.19,.0),(4.96,yy+.19,.98),bev=.012); quad('atlas',(4.596,yy+.175,.02),(4.596,yy-.175,.02),(4.596,yy-.175,.96),(4.596,yy+.175,.96),'speaker'); collide((4.58,yy-.2,0),(5,yy+.2,1))
+    # a crate with the tape player on it
+    for zz in(.02,.16,.30): box('oak',(4.50,-5.98,zz),(4.93,-5.06,zz+.11),bev=.006)
+    box('ply',(4.48,-6.0,.42),(4.95,-5.04,.45),bev=.004); collide((4.46,-6.02,0),(5,-5.02,.6))
+    box('red',(4.58,-5.86,.45),(4.80,-5.18,.76),bev=.025); box('dark',(4.574,-5.83,.48),(4.582,-5.62,.70),bev=.002); box('dark',(4.574,-5.42,.48),(4.582,-5.21,.70),bev=.002)
+    for yy in(-5.725,-5.315): cyl('chrome',(4.576,yy,.59),(4.566,yy,.59),.088,24); cyl('dark',(4.567,yy,.59),(4.562,yy,.59),.078,24); cyl('chrome',(4.563,yy,.59),(4.556,yy,.59),.026,14)
+    box('white',(4.572,-5.60,.66),(4.581,-5.44,.70)); box('dark',(4.572,-5.60,.49),(4.581,-5.44,.60)); [cyl('chrome',(4.576,-5.585+k*.043,.63),(4.560,-5.585+k*.043,.63),.012,12) for k in range(4)]; box('chrome',(4.67,-5.80,.80),(4.70,-5.24,.825),bev=.006); [box('chrome',(4.67,yy-.012,.75),(4.70,yy+.012,.815)) for yy in(-5.79,-5.25)]
+    box('rug',(3.80,-6.80,.0),(4.55,-4.25,.012)); [box('rug2',(3.80,yy,.0),(4.55,yy+.05,.0135)) for yy in(-6.70,-6.52,-5.60,-5.42,-4.53,-4.35)]
+    pillow('cush_b',(-.24,-.24,.0),(.24,.24,.13),.3,(4.18,-6.40,.012)); pillow('cush_y',(-.23,-.23,.0),(.23,.23,.13),-.4,(4.20,-4.72,.012)); 
+    n=26; P=[(4.965,-6.93+i*(2.72/(n-1)),2.98-.10*abs(math.sin(i/(n-1)*math.pi*3))) for i in range(n)]
+    for i in range(n-1): cyl('dark',P[i],P[i+1],.004,4,cap=False)
+    for p in P[1:-1]: box('bulb',(p[0]-.016,p[1]-.012,p[2]-.045),(p[0]+.008,p[1]+.012,p[2]-.008),bev=.008)
+    # back wall: map, cupboards
+    for y0 in(-2.0,-1.05): box('ply',(4.55,y0,0),(4.98,y0+.92,1.95),bev=.008); box('door',(4.535,y0+.03,.08),(4.55,y0+.45,1.9),bev=.004); box('door',(4.535,y0+.47,.08),(4.55,y0+.89,1.9),bev=.004); box('chrome',(4.51,y0+.42,.95),(4.535,y0+.435,1.10)); box('chrome',(4.51,y0+.485,.95),(4.535,y0+.50,1.10))
+    collide((4.5,-2.05,0),(5,-.1,2)); spines(-1.9,-1.2,4.62,1.95,.24,'y',-1,2)
+    panel('map',(5,-3.08,1.95),(0,-1,0),1.75,1.01,.015,'door'); panel('periodic',(3.65,0,1.95),(1,0,0),1.5,.857,.015,'dark',.02)
     # north wall (corridor side): cork board with notes, coat hooks
     cx=1.2; box('cork',(cx-.95,-.03,1.35),(cx+.95,0,2.35),skip='n'); 
     for (a0,b0,a1,b1) in((-1.0,1.30,1.0,1.36),(-1.0,2.34,1.0,2.40),(-1.0,1.36,-.94,2.34),(.94,1.36,1.0,2.34)): box('door',(cx+a0,-.045,b0),(cx+a1,0,b1))
@@ -288,6 +311,7 @@ def outside():
     wall(-19.3,-31.3,26.3,-31.1); wall(-19.3,-31.1,-19.1,3.6); wall(26.1,-31.1,26.3,3.6); collide((-19.3,3.4,0),(-14.2,3.6,3)); collide((24.2,-5,0),(26.3,-4.8,3))
 TREES=[(-17.4,-12,1.05,0),(-17.2,-19,1.2,1),(-17.5,-26,1.0,2),(-6.5,-11.6,.92,1),(3.6,-11.4,.86,2),(13.6,-11.5,.95,0),(23.4,-13,1.15,2),(23.8,-20,1.05,1),(23.2,-27,1.2,0),(-10,-33.5,1.2,2),(-2,-34.5,1.35,0),(7,-33.6,1.25,1),(15,-34.8,1.3,2),(-22.5,-8,1.3,1),(-23,-17,1.2,0),(-22,-28,1.35,2),(29,-10,1.25,0),(30,-20,1.3,2),(29,-30,1.2,1),(22,-35,1.2,0),(-16,6,1.2,0),(-5,8,1.35,1),(6,7.4,1.2,2),(14,9,1.3,0),(24,7,1.25,1)]
 classroom(); hall(); kantin(); outside()
+json.dump({n:dict(tex=v[0],tile=v[1],tint=v[2],rough=v[3],metal=v[4],glow=EM[n][2] if n in EM else 0) for n,v in M.items()},open(R+'/assets/light/materials.json','w'))
 json.dump({'colliders':[[round(v,3) for v in c] for c in COL],'trees':TREES},open(R+'/assets/light/school.json','w'))
 def weld(z):
     out=[]
@@ -312,7 +336,7 @@ def shot(path,loc,tgt,lens=20,res=(1280,720)):
     c=bpy.data.cameras.new('c'); c.lens=lens; co=bpy.data.objects.new('c',c); S.collection.objects.link(co); co.location=loc; co.rotation_euler=(Vector(tgt)-Vector(loc)).to_track_quat('-Z','Y').to_euler(); S.camera=co; S.render.resolution_x,S.render.resolution_y=res; S.render.filepath=path; bpy.ops.render.render(write_still=True)
 if MODE=='preview':
     O=A[2]; 
-    for n,a,b,l in(('c1',(4.3,-1,2.1),(-5,-4,1.1),18),('c2',(-4.4,-1.2,1.9),(4,-5.5,1.0),18),('h1',(-13.3,1.9,1.7),(10,1.5,1.2),18),('k1',(16.8,2.6,2.0),(23,-3,1.0),17),('t1',(-6.5,-.4,1.9),(-11.5,-4,.8),18),('y1',(-14,-24,3.2),(8,-7,2.0),22)):
+    for n,a,b,l in(('c1',(4.3,-1,2.1),(-5,-4,1.1),18),('c2',(-.3,-3.2,1.75),(5,-5.9,1.25),20),('c3',(1.6,-5.6,1.35),(5,-5.6,1.35),17),('h1',(-13.3,1.9,1.7),(10,1.5,1.2),18),('k1',(16.8,2.6,2.0),(23,-3,1.0),17),('t1',(-6.5,-.4,1.9),(-11.5,-4,.8),18),('y1',(-14,-24,3.2),(8,-7,2.0),22)):
         if len(A)<4 or n in A[3].split(','): shot(f'{O}/{n}.png',a,b,l,(960,540))
 def encode(img,w,h,path,scale=4.0):
     """linear light -> sqrt(light/scale) in an 8 bit png"""

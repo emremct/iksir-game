@@ -1,10 +1,11 @@
 extends Node
-## Runs the game from a chapter and takes a picture every few seconds: -- out_prefix chapter interval count [auto] [speed=1]
+## Runs the game from a chapter and takes a picture every few seconds: -- out_prefix chapter interval count [auto] [speed=1] [after=0] [until=game]
 
 
 func _ready() -> void:
 	var a := OS.get_cmdline_user_args()
 	var g: Game = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	g.saving = false
 	add_child(g)
 	await get_tree().create_timer(1.0).timeout
 	var ch := int(a[1])
@@ -15,6 +16,30 @@ func _ready() -> void:
 			g.speed_up = 1.0
 	if ch > 0:
 		g.ui.chosen.emit("ch%d" % ch)
+	for q in a: # after=30: hurry through the first seconds
+		if q.begins_with("after="):
+			var was := Engine.time_scale
+			Engine.time_scale = 6.0
+			var e := 0.0
+			while e < float(q.substr(6)):
+				await get_tree().process_frame
+				e += get_process_delta_time()
+				_auto(g)
+			Engine.time_scale = was
+	for q in a: # until=mayo_game: hurry until this small game opens
+		if q.begins_with("until="):
+			var was := Engine.time_scale
+			Engine.time_scale = 6.0
+			var there := false
+			while not there:
+				await get_tree().process_frame
+				for n in g.get_children():
+					if n is MiniGame and n.board.is_inside_tree() and (n.get_script() as Script).resource_path.contains(q.substr(6)):
+						there = true
+						n.auto = false
+				if not there:
+					_auto(g)
+			Engine.time_scale = was
 	for i in int(a[3]):
 		var t := 0.0
 		while t < float(a[2]):

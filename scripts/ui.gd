@@ -9,7 +9,7 @@ signal chosen(id: String)
 const INK := Color(0.05, 0.08, 0.13)
 const PAPER := Color(1.0, 0.985, 0.94)
 const GREEN := Color(0.40, 0.90, 0.58)
-const NAMES := {"omer": ["Ömer", Color("9fd4ff")], "onur": ["Onur", Color("ffb08a")], "emre": ["Emre", Color("ffe28a")], "ghost": ["Onur (görünmez)", Color("8df5c0")], "hoca": ["Öğretmen", Color("e8c9a4")], "kantinci": ["Kantinci", Color("b9e3ff")], "elif": ["Elif", Color("f7b6d8")], "mert": ["Mert", Color("c9f09a")], "n": ["", Color.WHITE]}
+const NAMES := {"omer": ["Ömer", Color("9fd4ff")], "onur": ["Onur", Color("ffb08a")], "emre": ["Emre", Color("ffe28a")], "ghost": ["Onur (görünmez)", Color("8df5c0")], "cafer": ["Müdür Cafer", Color("e8c9a4")], "guzin": ["Güzin Hoca", Color("e5b0f0")], "sedat": ["Sedat Hoca", Color("a9e0b0")], "zeynep": ["Zeynep", Color("ffc2b0")], "can": ["Can", Color("b5d0ff")], "burak": ["Burak", Color("ffdca0")], "crowd": ["Hep birlikte", Color("ffe9b8")], "kantinci": ["Kantinci", Color("b9e3ff")], "elif": ["Elif", Color("f7b6d8")], "mert": ["Mert", Color("c9f09a")], "n": ["", Color.WHITE]}
 
 var controls := false:
 	set(v):
@@ -26,6 +26,10 @@ var action := "": ## label of the round button, "" hides it
 var marker := Vector2.INF ## where the goal is on the screen
 var marker_far := 0.0
 var danger := 0.0
+var sub_lift := 0.0 ## moves the subtitle up when something stands at the bottom
+var asking := 0 ## how many answers are on the screen
+var ask_stop := false
+var _answer := -1
 
 var _font: Font
 var _bold: FontVariation
@@ -53,6 +57,7 @@ var _look_id := -1
 var _drag := Vector2.ZERO
 var _typed := 0.0
 var _time := 0.0
+var _hint_tween: Tween
 var _hint_left := 0.0
 var _press := 0.0
 
@@ -385,7 +390,7 @@ func subtitle(who: String, text: String) -> void:
 ## The box grows upwards when a line needs two rows, so its place is worked out again every frame.
 func _seat_subtitle() -> void:
 	_sub.reset_size()
-	_sub.position = Vector2((size().x - _sub.size.x) / 2.0, size().y - _sub.size.y - (30.0 if controls else 14.0))
+	_sub.position = Vector2((size().x - _sub.size.x) / 2.0, size().y - _sub.size.y - (30.0 if controls else 14.0) - sub_lift)
 
 
 func typed_all() -> bool:
@@ -434,10 +439,15 @@ func hint(t: String, secs := 4.0, y := 0.16) -> void:
 	_hint.reset_size()
 	_hint.position = Vector2((size().x - _hint.size.x) / 2.0, size().y * y)
 	_hint_left = secs
-	create_tween().tween_property(_hint, "modulate:a", 1.0, 0.25)
+	if _hint_tween:
+		_hint_tween.kill()
+	_hint_tween = create_tween()
+	_hint_tween.tween_property(_hint, "modulate:a", 1.0, 0.25)
 
 
 func no_hint() -> void:
+	if _hint_tween:
+		_hint_tween.kill()
 	_hint_left = 0.0
 	_hint.modulate.a = 0.0
 
@@ -528,6 +538,49 @@ func _star(c: Control, p: Vector2, r: float, col: Color) -> void:
 	for i in 10:
 		v.append(p + Vector2.from_angle(-PI / 2 + i * PI / 5) * (r if i % 2 == 0 else r * 0.5))
 	c.draw_colored_polygon(v, col)
+
+
+## Shows answers to tap and returns the number of the chosen one, or -1 when the time is up.
+func ask(list: Array, secs := 0.0, width := 640.0) -> int:
+	_answer = -1
+	ask_stop = false
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 9)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var line := ColorRect.new()
+	line.color = GREEN
+	line.custom_minimum_size = Vector2(width, 7)
+	line.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	line.modulate.a = 1.0 if secs > 0.0 else 0.0
+	box.add_child(line)
+	for i in list.size():
+		var b := button(list[i], func() -> void: _answer = i, 27, width)
+		(b.get_theme_stylebox("normal") as StyleBoxFlat).bg_color.a = 0.9
+		box.add_child(b)
+	_root.add_child(box)
+	_root.move_child(box, _fade.get_index())
+	box.reset_size()
+	box.position = Vector2((size().x - box.size.x) / 2.0, size().y - box.size.y - 14.0)
+	sub_lift = box.size.y + 6.0
+	asking = list.size()
+	var t := 0.0
+	while _answer < 0 and not ask_stop and (secs <= 0.0 or t < secs):
+		await get_tree().process_frame
+		if not get_tree().paused:
+			t += get_process_delta_time()
+		if secs > 0.0:
+			line.custom_minimum_size.x = width * (1.0 - t / secs)
+			line.color = GREEN.lerp(Color(1.0, 0.35, 0.2), t / secs)
+	asking = 0
+	sub_lift = 0.0
+	box.queue_free()
+	return _answer
+
+
+func answer(i: int) -> void:
+	if asking > 0:
+		_answer = i
 
 
 # ------------------------------------------------------------------ menus

@@ -9,6 +9,9 @@ var sky: WorldEnvironment
 var terrain: Node3D
 var flag: MeshInstance3D
 var trees_near: Array[Vector3] = []
+var street: Node3D ## built the first time it is needed
+var _info: Dictionary
+var _school: Array[Node3D] = []
 
 
 ## Blender (x east, y north, z up) to Godot.
@@ -18,9 +21,9 @@ static func at(x: float, y: float, z := 0.0) -> Vector3:
 
 func _ready() -> void:
 	_build_sky()
-	var info: Dictionary = (load("res://assets/light/materials.json") as JSON).data
+	_info = (load("res://assets/light/materials.json") as JSON).data
 	for z in ["class", "hall", "kantin", "outside"]:
-		_build_zone(z, info)
+		_build_zone(z, _info, self)
 	var data: Dictionary = (load("res://assets/light/school.json") as JSON).data
 	_build_walls(data.colliders)
 	_build_trees(data.trees)
@@ -32,6 +35,50 @@ func _ready() -> void:
 		s.position = at(x, -8.35)
 		add_child(s)
 		Props.light(s)
+	for c in get_children():
+		if c is Node3D and not c is StaticBody3D:
+			_school.append(c)
+
+
+## Changes the scene: the school in the morning, or the way from Karaköy to Taksim in the evening.
+func show_street(on: bool) -> void:
+	if on and street == null:
+		street = Node3D.new()
+		street.name = "Street"
+		add_child(street)
+		street.position = Look.STREET
+		_build_zone("street", _info, street)
+		var far := MeshInstance3D.new()
+		far.mesh = Props.mesh("skyline")
+		far.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		for i in far.mesh.get_surface_count():
+			var lamp := far.mesh.surface_get_material(i).resource_name.begins_with("lamp")
+			far.set_surface_override_material(i, Props._material("lamp") if lamp else Look.material("far", {"expo": 0.62, "air": Vector3(0.80, 0.52, 0.50), "sun_dir": Look.DUSK, "sun_col": Vector3(2.6, 1.3, 0.7), "sky_col": Vector3(0.55, 0.50, 0.85), "haze": 0.0042}))
+		street.add_child(far)
+		var sea := MeshInstance3D.new()
+		var pm := PlaneMesh.new()
+		pm.size = Vector2(760, 370)
+		sea.mesh = pm
+		sea.material_override = Look.material("water")
+		sea.position = Vector3(0, -1.5, 10.2 + 185)
+		street.add_child(sea)
+		var dome := MeshInstance3D.new()
+		var ball := SphereMesh.new()
+		ball.radius = 290.0
+		ball.height = 580.0
+		ball.radial_segments = 32
+		ball.rings = 16
+		dome.mesh = ball
+		dome.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		dome.material_override = Look.material("dusk")
+		street.add_child(dome)
+		dome.position = Vector3(0, 0, -45) # nowhere further from a camera than it can see
+	if street:
+		street.visible = on
+	for n in _school:
+		n.visible = not on
+	sky.current_time = 17.1 if on else 9.0
+	sky.sky.exposure = 0.75 if on else 1.5
 
 
 func _build_sky() -> void:
@@ -53,10 +100,10 @@ func _build_sky() -> void:
 		l.shadow_enabled = false
 
 
-func _build_zone(zone: String, info: Dictionary) -> void:
+func _build_zone(zone: String, info: Dictionary, into: Node3D) -> void:
 	var root: Node3D = (load("res://assets/models/%s.glb" % zone) as PackedScene).instantiate()
 	root.name = zone
-	add_child(root)
+	into.add_child(root)
 	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		for i in mi.mesh.get_surface_count():
@@ -67,16 +114,25 @@ func _build_zone(zone: String, info: Dictionary) -> void:
 			var p := {"light_tex": load(LIGHT + "lm_%s.png" % zone), "light_scale": 6.0 if zone == "outside" else 2.0, "expo": Look.EXPO[zone], "rough": d.rough, "metal": d.metal}
 			if d.tex != null and d.tex != "cloth_n":
 				p.albedo_tex = Look.texture(d.tex)
-				if not d.tex in ["atlas", "oak", "ply"]:
+				if not d.tex in ["atlas", "posters", "oak", "ply"]:
 					tint *= 2.9
-			var bumps := {"wall": 0.25, "floor": 0.12, "oak": 0.35, "plaster": 0.5, "cloth_n": 0.5}
+			var bumps := {"wall": 0.25, "floor": 0.12, "oak": 0.35, "plaster": 0.5, "cloth_n": 0.5, "cobble": 0.8}
 			if d.tex != null and bumps.has(d.tex):
 				p.bump_tex = Look.texture(d.tex if d.tex == "cloth_n" else d.tex + "_n")
 				p.bump = bumps[d.tex]
 			if n == "lamp":
 				p.glow = 3.2
+			elif float(d.get("glow", 0.0)) > 0.0:
+				p.glow = float(d.glow)
+				p.glow_col = tint
 			p.tint = tint
-			if zone == "outside":
+			if zone == "street":
+				p.open_sky = 1.0
+				p.air = Vector3(0.75, 0.52, 0.50)
+				if n == "stone":
+					p.masonry = 1.0
+					p.tower = Look.STREET + Vector3(-5.6, 10.0, -47.6)
+			elif zone == "outside":
 				p.open_sky = 1.0
 				if n == "window_dark":
 					p.rough = 0.05

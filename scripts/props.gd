@@ -16,6 +16,7 @@ static func mesh(name: String) -> Mesh:
 	if _lib.is_empty():
 		_load("res://assets/models/props.glb")
 		_load("res://assets/models/far.glb")
+		_load("res://assets/models/crowd.glb")
 	return _lib.get(name)
 
 
@@ -37,6 +38,14 @@ static func _material(kind: String) -> Material:
 	match kind:
 		"atlas":
 			return Look.material("actor", {"use_tex": 1.0, "tex": Look.texture("atlas")})
+		"posters":
+			return Look.material("actor", {"use_tex": 1.0, "tex": Look.texture("posters")})
+		"lamp":
+			var l := StandardMaterial3D.new()
+			l.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			l.vertex_color_use_as_albedo = true
+			l.albedo_color = Color(1.5, 1.35, 1.1)
+			return l
 		"glass":
 			var g := StandardMaterial3D.new()
 			g.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED

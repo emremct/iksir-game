@@ -31,16 +31,17 @@ func play() -> void:
 	_exam.global_position = EXAM
 	_exam.rotation.y = 0.5
 	Props.light(_exam)
-	_toast = Props.make("tost+plate")
+	_toast = Props.make("sosisli+mayo+tray")
 	add_child(_toast)
 	_toast.global_position = TOAST
-	_toast.get_child(0).position.y = 0.008
+	_toast.get_child(0).position.y = 0.004
+	_toast.get_child(1).position.y = 0.004
 	Props.light(_toast)
-	var hoca := g.place("hoca", Vector3(6, 0, -1.7), -PI / 2, "back")
+	var cafer := g.place("cafer", Vector3(6, 0, -1.7), -PI / 2, "back")
 	var kan := g.place("kantinci", Vector3(23.2, 0, 0.6), -PI / 2, "idle")
 	var elif_ := g.place("elif", Vector3(-1.2, 0, -2.6), PI / 2, "folded")
 	watchers = [
-		{"a": hoca, "pts": [Vector3(-12.0, 0, -1.7), Vector3(13.5, 0, -1.7)], "i": 0, "v": 1.25, "wait": 0.0, "far": 6.2, "half": 27.0, "look": 0.0},
+		{"a": cafer, "pts": [Vector3(-12.0, 0, -1.7), Vector3(13.5, 0, -1.7)], "i": 0, "v": 1.25, "wait": 0.0, "far": 6.2, "half": 27.0, "look": 0.0},
 		{"a": elif_, "turn": [PI / 2, PI, -PI / 2, PI], "i": 0, "t": 0.0, "each": 2.8, "far": 4.2, "half": 25.0},
 		{"a": kan, "turn": [-PI / 2 - 0.75, PI, -PI / 2 + 0.75, PI / 2 + 0.4], "i": 0, "t": 0.0, "each": 2.6, "far": 5.4, "half": 25.0},
 	]
@@ -113,8 +114,8 @@ func _tick(dt: float) -> void:
 		carried.global_position = p + f * 0.24 + Vector3(0, lerpf(0.82 + 0.03 * sin(Time.get_ticks_msec() * 0.008), 0.012, smoothstep(0.0, 1.0, _lie)), 0)
 		carried.rotation = Vector3(lerpf(0.9, 0.0, _lie), g.player.actor.rotation.y, 0)
 		Props.light(carried)
-	var hoca: Dictionary = watchers[0]
-	if hoca.sees and not walking and not _joke and hoca.a.global_position.distance_to(p) < 2.6:
+	var cafer: Dictionary = watchers[0]
+	if cafer.sees and not walking and not _joke and cafer.a.global_position.distance_to(p) < 2.6:
 		_joke = true
 		g.remark("h3")
 	var goal: Vector3 = [EXAM, TOAST, EXIT][step]
@@ -142,7 +143,7 @@ func _grab() -> void:
 			if step == 1 and not _busy:
 				g.remark("g5"))
 		watchers[0].v = 1.45
-		g.ui.goal("Kantinden bedava tost al")
+		g.ui.goal("Kantinden sosislini al")
 	else:
 		carried.visible = false
 		var k: Actor = watchers[2].a
@@ -268,9 +269,9 @@ func _caught() -> void:
 	g.in_scene = true
 	g.cine.priority = 20
 	g.shot(by.global_position + side * 1.7 + Vector3(0, 1.3, 0), by.global_position + Vector3(0, 1.42, 0), 46.0)
-	await g.say("h1" if caught_times % 2 == 1 else "h2", 0.2) if by.who == "hoca" else await _gasp()
+	await g.say("h1" if caught_times % 2 == 1 else "h2", 0.2) if by.who == "cafer" else await _gasp()
 	await g.ui.fade(1.0, 0.35)
-	by.pose("back" if by.who == "hoca" else ("folded" if by.who == "elif" else "idle"))
+	by.pose("back" if by.who == "cafer" else ("folded" if by.who == "elif" else "idle"))
 	by.mood = 0.0
 	by.gaze_at = Vector3.INF
 	suspicion = 0.0

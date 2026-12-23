@@ -5,6 +5,7 @@ extends Node
 func _ready() -> void:
 	var a := OS.get_cmdline_user_args()
 	var g: Game = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	g.saving = false
 	add_child(g)
 	await get_tree().create_timer(0.8).timeout
 	g.ui.chosen.emit("ch" + a[1])

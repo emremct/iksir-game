@@ -69,7 +69,7 @@ func music(song: String, fade := 1.2) -> void:
 
 ## Background sound of a place, "" for none.
 func ambience(kind: String) -> void:
-	for k in ["birds", "murmur"]:
+	for k in ["birds", "murmur", "static", "sea"]:
 		var on: bool = k == kind
 		if on and not _loops.has(k):
 			_loops[k] = _player("Fx")
@@ -78,6 +78,20 @@ func ambience(kind: String) -> void:
 			_loops[k].play()
 		if _loops.has(k):
 			create_tween().tween_property(_loops[k], "volume_db", -9.0 if on else -60.0, 1.0)
+
+
+## Seconds into the song that is playing, as it is heard.
+func song_time() -> float:
+	var p := _music[_now]
+	if not p.playing:
+		return 0.0
+	return p.get_playback_position() + AudioServer.get_time_since_last_mix() - AudioServer.get_output_latency()
+
+
+func song_volume(db: float) -> void:
+	if _tween:
+		_tween.kill()
+	_music[_now].volume_db = db
 
 
 func fx(name_: String, db := 0.0, pitch := 1.0) -> AudioStreamPlayer:
