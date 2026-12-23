@@ -3,8 +3,8 @@ usage: blender -b -P art/crowd.py"""
 import bpy,os,math
 from mathutils import Euler,Matrix
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); bpy.ops.wm.read_factory_settings(use_empty=True); S=bpy.context.scene; out=[]
-for n in('elif','mert','zeynep','can','burak'):
-    bpy.ops.import_scene.gltf(filepath=R+f'/assets/models/{n}.glb'); new=[o for o in bpy.context.selected_objects]; rig=next(o for o in new if o.type=='ARMATURE')
+for n in('hazal','recep','kiz','oglan','burak'):
+    bpy.ops.import_scene.gltf(filepath=R+(f'/art/extras/{n}.glb' if n in('kiz','oglan') else f'/assets/models/{n}.glb')); new=[o for o in bpy.context.selected_objects]; rig=next(o for o in new if o.type=='ARMATURE')
     # Godot turns about its own axes (x, y up, z front); in Blender that is x, z, -y
     for b,(x,y,z) in dict(uarmL=(2,0,-36),uarmR=(2,0,36),farmL=(-8,0,0),farmR=(-8,0,0)).items():
         q=rig.pose.bones[b]; q.rotation_mode='QUATERNION'; g=Euler((math.radians(x),math.radians(y),math.radians(z)),'YXZ').to_matrix(); C=Matrix(((1,0,0),(0,0,-1),(0,1,0))); m=C@g@C.transposed(); rest=q.bone.matrix_local.to_3x3(); q.rotation_quaternion=(rest.transposed()@m@rest).to_quaternion()

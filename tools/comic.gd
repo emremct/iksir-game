@@ -4,7 +4,7 @@ extends Node3D
 const SHOTS := [
 	["cafer:scold:onur:slouch", "a"], ["cafer:shock:onur:shrug", "b"],
 	["sedat:write:burak:folded", "a"], ["sedat:facepalm:burak:point_up", "b"],
-	["elif:offer_both:kantinci:folded", "a"], ["elif:shock:kantinci:shrug", "b"],
+	["hazal:offer_both:kantinci:folded", "a"], ["hazal:shock:kantinci:shrug", "b"],
 ]
 
 

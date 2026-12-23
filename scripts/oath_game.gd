@@ -47,7 +47,7 @@ func paint() -> void:
 func play() -> int:
 	open()
 	var boys: Array = [g.people.omer, g.people.onur, g.people.emre]
-	var lead: Actor = g.people.elif
+	var lead: Actor = g.people.hazal
 	var cafer: Actor = g.people.cafer
 	for i in range(1, 7):
 		_line = Sound.lines["and%d" % i].text

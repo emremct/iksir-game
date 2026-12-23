@@ -55,7 +55,7 @@ func _ready() -> void:
 	add_child(cine)
 	player = Player.create(ui)
 	add_child(player)
-	for n in ["omer", "onur", "emre", "cafer", "guzin", "sedat", "kantinci", "elif", "mert", "zeynep", "can", "burak"]:
+	for n in ["omer", "onur", "emre", "cafer", "guzin", "sedat", "kantinci", "hazal", "recep", "burak"]:
 		people[n] = Actor.create(n)
 		add_child(people[n])
 	ui.chosen.connect(_chosen)

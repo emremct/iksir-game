@@ -23,30 +23,37 @@ def robot(word,m,d):
     for a,b in zip(ed_,ed_[1:]): e=lp(np.abs(bp(v,a,b)),38); o+=bp(c,a,b)*e
     return o/np.abs(o).max()*ed(len(o),.004,.04)
 def put(name,T,peak,loop=True,room=.5,bright=6000): T.out(name,peak,loop,room,bright)
-# ------------------------------------------------- the dance: 126 beats a minute, 26 bars
+# ------------------------------------------------- the dance: 130 beats a minute, 26 bars; one dry, buzzing riff, a flat robot voice and a hard kick
 if want('dance'):
-    bt=60/126; bars=26; T=Track(bars*4*bt+1.2); st=bt/4
-    # the riff: E minor, sixteen steps, twice different
-    RF=[[28,0,28,40,0,28,31,0,33,0,33,31,0,28,0,26],[28,0,28,40,0,28,31,0,35,0,33,31,0,26,28,0]]; RG=[[24,0,24,36,0,24,28,0,31,0,31,28,0,24,0,26],[26,0,26,38,0,26,30,0,33,0,30,26,0,26,30,31]]
-    def lead(m,d,br):
-        t=ax(d); f=hz(m+12)*(1+.03*np.exp(-t*60)); x=saw(f,t)+.8*saw(f*1.006,t)+.7*np.sign(np.sin(2*np.pi*np.cumsum(f*.5)/SR)); n=len(x)//4; y=np.concatenate([lp(x,c,2)[i*n:(i+1)*n if i<3 else None] for i,c in enumerate(np.geomspace(br,br*.35,4))]); return np.tanh(y*1.3)*env(t,.002,.05,.75,.02,d)
+    bt=60/130; bars=26; T=Track(bars*4*bt+1.2); D_=Track(bars*4*bt+1.2); st=bt/4
+    RA=[31,31,0,34,0,31,0,29,31,0,0,38,0,36,0,34]; RB=[31,31,0,34,0,31,0,29,27,0,27,0,29,0,30,30]; RC=[27,27,0,31,0,27,0,34,29,0,0,33,0,29,0,36]
+    def buzz(m,d,open_,fall=False):
+        """three saws and a square, overdriven, through a nasal peak: the sound is nearly all edge"""
+        t=ax(d); f=hz(m)*(1+.05*np.exp(-t*90))*(2**(-t/d*.5) if fall else 1); f=np.broadcast_to(f,t.shape); p=np.cumsum(f)/SR; x=sum(2*((p*k+o)%1)-1 for k,o in((1,0),(1.007,.3),(.993,.6)))/2+.6*np.sign(np.sin(2*np.pi*p*2)); x=np.tanh(x*3.2)
+        return np.tanh(1.5*(lp(x,open_,3)+.9*bp(x,open_*.45,open_*.75)+.25*hp(lp(x,7500),2500)*(open_>1800)))*env(t,.001,.02,.85,.008,d)
     for b in range(bars):
-        t0=b*4*bt; full=b>=4 and b not in(12,13,24,25); br=700+3300*min(1,b/8) if b<12 else (900+700*(b-12) if b<14 else 4600); rf=(RF if (b//4)%2==0 or b<4 else RG)[b%2]
+        t0=b*4*bt; brk=b in(12,13); full=4<=b<24 and not brk; op=(500+600*b if b<4 else 3000) if b<12 else (700+900*(b-12) if brk else 3800); r=RC if b%8 in(6,) and b>=4 else (RB if b%2 else RA)
         if b<24:
-            for k,m in enumerate(rf):
-                if m: T.put(t0+k*st,lead(m,st*(1.7 if rf[(k+1)%16]==0 else .95),br),.30,0,.06); (full and T.put(t0+k*st,np.sin(2*np.pi*hz(m)*ax(st*.95))*ed(int(SR*st*.95),.004,.02),.34,0,.0))
+            for k,m in enumerate(r):
+                if not m: continue
+                ln=st*(.92 if r[(k+1)%16] else 1.5); T.put(t0+k*st,buzz(m+12,ln,op,k==15 and b%4==3),.33,0,.03)
+                if b>=16: T.put(t0+k*st,buzz(m+24,ln*.7,op*1.3),.07,.45*(-1)**k,.10)
+                if full: T.put(t0+k*st,np.sin(2*np.pi*hz(m)*ax(ln))*ed(int(SR*ln),.004,.015),.30,0,0)
         for k in range(4):
-            if b not in(12,13,25): T.put(t0+k*bt,kick2(),.80,0,.02)
-            if full and k%2: T.put(t0+k*bt,clap(),.42,.05,.25)
-            if b>=2 and b<24: T.put(t0+k*bt+bt/2,hat(True),.17,.2,.1); [T.put(t0+k*bt+q*st,hat(),.10,-.2,.05) for q in(1,3)] if full else None
-        if b in(4,8,14,20): T.put(t0,crash(),.22,.2,.4)
-        if b in(3,13): x=ax(4*bt); T.put(t0,bp(rng.uniform(-1,1,len(x)),700,7000)*(x/x[-1])**2.5,.22,0,.3); [T.put(t0+2*bt+q*st,snare(),.10+.035*q,0,.2) for q in range(8)]
-        if b>=14 and b<24: [T.put(t0+k*st*2,np.tanh(3*saw(hz([64,67,71,76,74,71,67,66][k]),ax(st*1.5)))*np.exp(-9*ax(st*1.5)),.055,.5*(-1)**k,.5) for k in range(8)]
-    words=['dok','calkala','karistir','ic']
-    for b in list(range(4,12))+list(range(12,24)):
-        w=words[(b//1)%4]; T.put(b*4*bt+(0 if b%4<3 else 0),robot(w,52 if b%4!=3 else 47,1.15),.42 if b not in(12,13) else .55,0,.22)
-        if b>=16 and b%4==3: [T.put(b*4*bt+(2+q*.5)*bt,robot('ic',52+[0,3,7,12][q],.4),.34,(-1)**q*.4,.2) for q in range(4)]
-    T.put(24*4*bt,robot('iksir',40,1.7),.7,0,.6); T.put(25*4*bt,kick2(),.9); T.put(25*4*bt,crash(),.3,0,.5); T.put(25*4*bt,lead(28,1.4,2500),.4,0,.4); put('dance',T,.86,False,.7)
+            if not brk and b<25: D_.put(t0+k*bt,kick2(),.98,0,.01)
+            if full and k%2: D_.put(t0+k*bt,clap(),.46,0,.16); D_.put(t0+k*bt,snare(),.16,0,.08)
+            if 2<=b<24: D_.put(t0+k*bt+bt/2,hat(True),.19,.1,.04)
+            if full: [D_.put(t0+k*bt+q*st,hat(),.09,-.2,.02) for q in(0,1,3)]
+        if b in(4,14,20): D_.put(t0,crash(),.20,.2,.3)
+        if b in(3,13): x=ax(4*bt); D_.put(t0,bp(rng.uniform(-1,1,len(x)),700,8000)*(x/x[-1])**2.5,.20,0,.2)
+        if b==13: [D_.put(t0+q*st,snare(),.05+.014*q,0,.1) for q in range(16)]
+        # the voice says one word a bar on a single note, low, then answers itself higher up
+        if 4<=b<24:
+            w=['dok','calkala','karistir','ic'][b%4]; g=.62 if brk else .50; T.put(t0,robot(w,43,.80),g,-.12,.06); T.put(t0+2*bt,robot(w,55,.80),g*.85,.12,.06)
+            if b>=16 and b%4==3: [T.put(t0+(3+q*.25)*bt,robot('ic',43+12*(q%2),.2),.36,(-1)**q*.4,.05) for q in range(4)]
+    # everything but the drums ducks under each kick
+    n=len(T.x); q=(np.arange(n)/SR)/bt; pump=1-.55*np.exp(-(q%1)*7)*((q<96)&~((q>=48)&(q<56))); T.x*=pump[:,None]; T.w*=pump[:,None]; T.x+=D_.x; T.w+=D_.w
+    T.put(24*4*bt,robot('iksir',43,1.6),.8,0,.4); T.put(25*4*bt,kick2(),1.0); T.put(25*4*bt,crash(),.3,0,.4); T.put(25*4*bt,buzz(43,1.3,2400,True),.45,0,.25); put('dance',T,.88,False,.45,7500)
 # ------------------------------------------------- KUTUP ISIGI: galloping space rock
 if want('band0'):
     bt=60/138; T=Track(32*bt); R_=[(40,(64,67,71,76)),(36,(60,64,67,72)),(43,(62,67,71,74)),(38,(62,66,69,74))]

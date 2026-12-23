@@ -20,7 +20,7 @@ var _duck := 0.0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	for b in ["Music", "Voice", "Fx"]:
+	for b in ["Music", "Voice", "Fx", "Tape"]:
 		AudioServer.add_bus()
 		AudioServer.set_bus_name(AudioServer.bus_count - 1, b)
 	lines = (load("res://assets/voice/voice.json") as JSON).data
@@ -45,9 +45,11 @@ func _process(delta: float) -> void:
 
 func _music_level() -> void:
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Music"), -9.0 - 7.0 * _duck if music_on else -80.0)
+	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Tape"), -6.0 - 7.0 * _duck)
 
 
-func music(song: String, fade := 1.2) -> void:
+## `tape` songs belong to a game and play even when the music is switched off.
+func music(song: String, fade := 1.2, from := 0.0, tape := false) -> void:
 	if song == _song:
 		return
 	_song = song
@@ -62,8 +64,9 @@ func music(song: String, fade := 1.2) -> void:
 		_tween.tween_callback(old.stop).set_delay(fade)
 	if song != "":
 		new.stream = load(DIR + song + ".ogg")
-		new.volume_db = -30.0
-		new.play()
+		new.bus = "Tape" if tape else "Music"
+		new.volume_db = -30.0 if fade > 0.1 else 0.0
+		new.play(from)
 		_tween.tween_property(new, "volume_db", 0.0, fade * 0.7)
 
 

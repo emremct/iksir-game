@@ -2,7 +2,7 @@ class_name DanceGame
 extends MiniGame
 ## Dancing to Emre's tape: a ring closes on one of the three; tap him when it meets the circle.
 
-const BEAT := 60.0 / 126.0
+const BEAT := 60.0 / 130.0
 const EARLY := 1.15 ## seconds a ring is seen before its beat
 const LATE := 0.20
 const WORDS := ["DÖK", "ÇALKALA", "KARIŞTIR", "İÇ"]
@@ -118,7 +118,7 @@ func _pop(who: int, t: String, c: Color) -> void:
 func play(boys: Array[Actor]) -> int:
 	_boys = boys
 	open()
-	Sound.music("dance", 0.05)
+	Sound.music("dance", 0.05, 0.0, true)
 	g.ui.hint("Halka daireye değince o çocuğa dokun!", 4.5, 0.18)
 	clock = 0.0
 	var end := 24.6 * 4.0 * BEAT

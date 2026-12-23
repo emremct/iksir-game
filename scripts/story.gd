@@ -251,7 +251,7 @@ func _hang_picture(tex: Texture2D = null) -> void:
 # ================================================================== the oath in the yard
 
 func _rows() -> void:
-	var kinds := ["crowd_elif", "crowd_mert", "crowd_zeynep", "crowd_can", "crowd_burak"]
+	var kinds := ["crowd_hazal", "crowd_recep", "crowd_kiz", "crowd_oglan", "crowd_burak"]
 	var at: Array[Array] = [[], [], [], [], []]
 	var n := 0
 	for row in 4:
@@ -287,7 +287,7 @@ func oath() -> void:
 	_rows()
 	add_prop("podium", Vector3(-11.45, 0, 13.0), PI / 2)
 	var cafer := g.place("cafer", Vector3(-12.15, 0, 11.7), PI / 2, "back")
-	var elif_ := g.place("elif", Vector3(-12.05, 0, 13.0), PI / 2, "attention")
+	var hazal := g.place("hazal", Vector3(-12.05, 0, 13.0), PI / 2, "attention")
 	var omer := g.place("omer", Vector3(6.6, 0, 16.6), Game.W)
 	var onur := g.place("onur", Vector3(8.0, 0, 15.6), Game.W, "slouch")
 	var emre := g.place("emre", Vector3(6.2, 0, 15.2), Game.W)
@@ -350,7 +350,7 @@ func oath() -> void:
 	for b in bag:
 		if b is MultiMeshInstance3D:
 			b.visible = false
-	elif_.visible = false
+	hazal.visible = false
 	g.place("omer", Vector3(3.2, 0, 12.4), PI / 2 - 0.4, "folded")
 	g.place("emre", Vector3(3.5, 0, 13.6), PI / 2 + 0.3, "shrug")
 	g.place("onur", Vector3(-2.2, 0, 13.2), Game.W, "slouch")
@@ -492,7 +492,7 @@ func dance() -> void:
 	for i in 3:
 		g.place(boys[i].who, Vector3(1.55, 0, 4.55 + i * 0.98), Game.W, "d0")
 		boys[i].smile = 0.8
-	for q: Array in [["elif", Vector3(-1.55, 0, 1.45)], ["can", Vector3(0.25, 0, 1.45)]]:
+	for q: Array in [["hazal", Vector3(-1.55, 0, 1.45)], ["burak", Vector3(0.25, 0, 1.45)]]:
 		var a := g.place(q[0], q[1], Game.W + 2.2, "sit")
 		a.gaze = onur
 		a.smile = 0.9
@@ -519,8 +519,8 @@ func dance() -> void:
 	g.shot(Vector3(-2.3, 1.6, 2.6), Vector3(-3.9, 1.35, 0.4), 42.0, Vector3(-0.2, 0, -0.2), 5.0)
 	Sound.music("tense")
 	await g.wait(1.3)
-	g.place("elif", Vector3(-1.55, 0, 1.45), Game.W, "sit")
-	g.place("can", Vector3(0.25, 0, 1.45), Game.W, "sit")
+	g.place("hazal", Vector3(-1.55, 0, 1.45), Game.W, "sit")
+	g.place("burak", Vector3(0.25, 0, 1.45), Game.W, "sit")
 	g.place("guzin", Vector3(0.05, 0, 4.66), PI / 2, "scold")
 	g.place("onur", Vector3(1.62, 0, 4.95), Game.W, "folded")
 	g.place("emre", Vector3(2.15, 0, 4.15), Game.W, "cower")
@@ -564,18 +564,16 @@ func coins() -> void:
 	await g.say("para3", 0.2)
 	await u.fade(1.0, 0.3)
 	g.place("onur", Vector3(1.55, 0, 5.2), Game.W)
-	g.place("elif", Vector3(5.5, 0, -0.50), PI, "sit_bench").seat = 0.46
 	g.place("burak", Vector3(0.25, 0, 3.6), Game.W, "sit_bored")
-	g.place("can", Vector3(9.6, 0, -0.62), PI, "folded")
-	g.place("zeynep", Vector3(-1.2, 0, -2.75), 0.0, "hips")
+	g.place("hazal", Vector3(-1.2, 0, -2.75), 0.0, "hips")
 	g.place("sedat", Vector3(-7.4, 0, -2.6), 0.4, "back")
 	g.place("guzin", Vector3(13.2, 0, -2.6), -0.4, "folded")
-	g.place("mert", Vector3(6, 0, 17), 0.0)
+	g.place("recep", Vector3(6, 0, 17), 0.0)
 	g.place("kantinci", Vector3(23.2, 0, -0.2), Game.W)
 	_spawn_ball(Vector3(4.5, 0.12, 18))
-	for w in ["burak", "zeynep", "elif", "can", "sedat", "guzin", "mert"]:
+	for w in ["burak", "hazal", "sedat", "guzin", "recep"]:
 		var a := _p(w)
-		if w != "mert":
+		if w != "recep":
 			a.gaze = onur
 		spots.append({"id": w, "at": a.global_position + Vector3(0, 1.45, 0), "label": "İste", "r": 1.6, "do": _beg.bind(w)})
 	var coin := add_prop("coin", Vector3(18.6, 0.006, 3.1))
@@ -583,6 +581,12 @@ func coins() -> void:
 	spots.append({"id": "coin", "at": Vector3(18.6, 0.3, 3.1), "label": "Al", "node": coin, "r": 1.5, "do": func() -> void:
 		coin.visible = false
 		_earn("coin")
+		await g.remark("para4")})
+	var coin2 := add_prop("coin", Vector3(9.4, 0.006, -1.1))
+	coin2.scale = Vector3.ONE * 2.2
+	spots.append({"id": "coin2", "at": Vector3(9.4, 0.3, -1.1), "label": "Al", "node": coin2, "r": 1.5, "do": func() -> void:
+		coin2.visible = false
+		_earn("coin2")
 		await g.remark("para4")})
 	g.end_scene()
 	await g.play_as(onur)
@@ -622,9 +626,9 @@ func _beg(who: String) -> void:
 	var u := g.ui
 	var a := _p(who)
 	var o := _p("onur")
-	if who == "mert" and _scored > 0:
-		g.remark("mert2")
-		_earn("mert")
+	if who == "recep" and _scored > 0:
+		g.remark("recep2")
+		_earn("recep")
 		return
 	g.begin_scene()
 	var d := (g.player.global_position - a.global_position)
@@ -632,14 +636,12 @@ func _beg(who: String) -> void:
 	d = d.normalized() if d.length() > 0.2 else Vector3(0, 0, -1)
 	if who == "burak":
 		d = Vector3(-0.25, 0, 0.97)
-	elif who == "elif" or who == "can":
-		d = Vector3(0.25, 0, -0.97)
-	elif who in ["zeynep", "sedat", "guzin"]:
+	elif who in ["hazal", "sedat", "guzin"]:
 		d = Vector3(clampf(d.x, -0.5, 0.5), 0, 0.9).normalized()
 	o.global_position = a.global_position + d * 1.05
 	g.player.global_position = o.global_position
 	o.face(a.global_position)
-	if not who in ["elif", "burak"]:
+	if who != "burak":
 		a.face(o.global_position)
 	o.gaze = a
 	a.gaze = o
@@ -649,7 +651,7 @@ func _beg(who: String) -> void:
 	var side := d.cross(Vector3.UP).normalized()
 	if who == "burak":
 		side = -side
-	if who == "zeynep": # room for the dance, and nothing between it and the camera
+	if who == "hazal": # room for the dance, and nothing between it and the camera
 		side = Vector3(-1, 0, 0)
 	var mid := (a.head_position() + o.head_position()) / 2.0
 	g.shot(_in_the_hall(mid + side * 2.0 + Vector3(0, 0.12, 0) + d * 0.2, who), mid - Vector3(0, 0.22, 0), 44.0, side * -0.2, 6.0)
@@ -677,16 +679,17 @@ func _beg(who: String) -> void:
 				elif teacher:
 					a.pose("facepalm")
 				await g.say(who + ("2" if right else "3"), 0.2)
-		"mert":
-			await g.say("mert1", 0.2)
+		"recep":
+			await g.say("recep1", 0.2)
 			paid = false
-		"zeynep":
-			await g.say("zeynep1", 0.1)
+		"hazal":
+			await g.say("hazal1", 0.1)
 			o.rotation.y = -PI / 2 - 0.5 # turned towards the camera, she watches from the side
 			g.shot(o.global_position + Vector3(-2.75, 1.25, -0.35), o.global_position + Vector3(0, 0.98, -0.30), 50.0, Vector3(0.25, 0, 0), 6.0)
 			o.groove = 1.0
+			Sound.music("dance", 0.05, 32.0 * DanceGame.BEAT, true)
 			var e := 0.0
-			while e < 4.2 and not g.skipping:
+			while e < 16.0 * DanceGame.BEAT and not g.skipping:
 				o.beat = e / DanceGame.BEAT
 				if int(o.beat) != int(o.beat - get_process_delta_time() / DanceGame.BEAT) or e == 0.0:
 					Sound.fx("clap", -8.0)
@@ -697,27 +700,28 @@ func _beg(who: String) -> void:
 			o.pose("d5")
 			await g.wait(0.5)
 			o.face(a.global_position)
+			Sound.music("idle", 0.6)
 			a.smile = 0.9
 			g.shot(h + f * 1.15 + side * 0.40 + Vector3(0, 0.05, 0), h - Vector3(0, 0.08, 0), 36.0, -f * 0.08, 6.0)
 			a.pose("facepalm")
-			await g.say("zeynep2", 0.2)
+			await g.say("hazal2", 0.2)
 		_:
 			await g.say(who + "1", 0.2)
 	if paid:
-		a.pose_mix("offer", "sit" if who == "burak" else ("sit_bench" if who == "elif" else "idle"))
+		a.pose_mix("offer", "sit" if who == "burak" else "idle")
 		await g.wait(0.45)
 	o.pose("idle")
 	o.gaze = null
 	g.end_scene()
 	if paid:
-		a.pose("sit_bench" if who == "elif" else ("sit" if who == "burak" else "idle"))
+		a.pose("sit" if who == "burak" else "idle")
 	await g.play_as(o)
 	if paid:
 		_earn(who)
 	else:
 		_money()
 		for s in spots:
-			if s.id == "mert":
+			if s.id == "recep":
 				s.at = Vector3(3, 1.2, 16.0)
 				s.label = "Para iste"
 				s.r = 0.0
@@ -726,7 +730,7 @@ func _beg(who: String) -> void:
 
 ## The corridor is narrow: keeps a camera between its walls.
 func _in_the_hall(p: Vector3, who: String) -> Vector3:
-	return Vector3(p.x, p.y, clampf(p.z, -2.85, -0.55)) if who in ["zeynep", "sedat", "guzin"] else p
+	return Vector3(p.x, p.y, clampf(p.z, -2.85, -0.55)) if who in ["hazal", "sedat", "guzin"] else p
 
 
 func _buy() -> void:
@@ -890,11 +894,11 @@ func ingredients() -> void:
 	g.place("onur", Vector3(SEAT_X, 0, 5.6), Game.W, "sit")
 	g.place("emre", Vector3(-4.35, 0.12, 2.35), Game.W, "write")
 	var k := g.place("kantinci", Vector3(23.2, 0, -0.2), Game.W, "idle")
-	g.place("elif", Vector3(5.5, 0, -0.50), PI, "sit_bench")
-	_p("elif").seat = 0.46
-	g.place("mert", Vector3(6, 0, 17), 0.0)
+	g.place("hazal", Vector3(5.5, 0, -0.50), PI, "sit_bench")
+	_p("hazal").seat = 0.46
+	g.place("recep", Vector3(6, 0, 17), 0.0)
 	g.place("cafer", Vector3(-6, 0, -2.2), PI / 2, "back")
-	for a: Actor in [_p("onur"), _p("emre"), k, _p("elif")]:
+	for a: Actor in [_p("onur"), _p("emre"), k, _p("hazal")]:
 		a.gaze = _p("omer")
 	_walkers = [
 		{"a": _p("cafer"), "pts": [Vector3(12.5, 0, -2.2), Vector3(-11, 0, -2.2)], "i": 0, "v": 1.05, "wait": 0.0},
@@ -908,7 +912,7 @@ func ingredients() -> void:
 	spots.append({"id": "kantin", "at": Vector3(22.7, 1.5, -0.2), "label": "İste", "r": 2.0, "do": _canteen})
 	var cola := add_prop("cola+cap", Vector3(1.55, 0.467, 10.62))
 	spots.append({"id": "cola2", "at": Vector3(1.55, 0.72, 10.62), "label": "Al", "node": cola, "r": 1.5, "do": func() -> void: await take("cola2", cola, "m10")})
-	spots.append({"id": "elif", "at": Vector3(5.5, 1.35, -0.62), "label": "Konuş", "r": 1.3, "free": true, "do": func() -> void: await _chat("elif", "m11")})
+	spots.append({"id": "hazal", "at": Vector3(5.5, 1.35, -0.62), "label": "Konuş", "r": 1.3, "free": true, "do": func() -> void: await _chat("hazal", "m11")})
 	player_items()
 	g.end_scene()
 	await g.play_as(_p("omer"))
@@ -1045,9 +1049,9 @@ func _roam_extras() -> void:
 		if b.length() < 0.42 and pl.actor.speed > 0.4:
 			_ball.apply_central_impulse((b.normalized() * (1.0 + pl.actor.speed * 0.55) + Vector3(0, 0.45, 0)) * 0.4 * 0.9)
 			Sound.fx("step1", 0.0, 1.5)
-		var mert := _p("mert")
-		if mert.visible:
-			_mert_plays(mert, dt)
+		var recep := _p("recep")
+		if recep.visible:
+			_recep_plays(recep, dt)
 		var q := _ball.global_position
 		if q.z > 18.95 and q.z < 21.95 and q.y < 2.1 and ((q.x < -10.0 and q.x > -10.9) or (q.x > 16.0 and q.x < 16.9)):
 			Sound.fx("cheer", 0.0)
@@ -1058,8 +1062,8 @@ func _roam_extras() -> void:
 			_ball.global_position = Vector3(3, 0.4, 20.5)
 
 
-## Mert chases the ball on the pitch and kicks it about.
-func _mert_plays(m: Actor, dt: float) -> void:
+## Recep chases the ball on the pitch and kicks it about.
+func _recep_plays(m: Actor, dt: float) -> void:
 	var b := _ball.global_position
 	var d := b - m.global_position
 	d.y = 0
@@ -1585,7 +1589,7 @@ func taksim() -> void:
 	bag.append(tram)
 	tram.global_position = o + Vector3(0, 10.9, -96)
 	Props.light(tram)
-	var walkers: Array[Actor] = [g.place("elif", o + Vector3(2.1, SmokeGame.ground(36), -36), 0.0), g.place("can", o + Vector3(-2.2, 11.0, -84), 0.0)]
+	var walkers: Array[Actor] = [g.place("hazal", o + Vector3(2.1, SmokeGame.ground(36), -36), 0.0), g.place("burak", o + Vector3(-2.2, 11.0, -84), 0.0)]
 	var m := _game(SmokeGame.new()) as SmokeGame
 	m.boys = boys
 	m.rest = func() -> void:

@@ -66,3 +66,29 @@ func test_the_street_has_no_holes() -> void:
 	for i in 1000:
 		var m := i * 0.1
 		assert_lt(absf(SmokeGame.ground(m + 0.1) - SmokeGame.ground(m)), 0.2, "at %.1f m" % m)
+
+
+func test_the_dance_is_heard_even_with_the_music_switched_off() -> void:
+	var was := Sound.music_on
+	for on: bool in [true, false]:
+		Sound.music_on = on
+		Sound.music("idle", 0.05) # from the corner, through the short talk, into the dance
+		Sound.music("")
+		Sound.music("dance", 0.05, 0.0, true)
+		await wait_seconds(0.4)
+		var p := Sound._music[Sound._now]
+		assert_true(p.playing and p.stream.resource_path.contains("dance"), "the song plays")
+		assert_gt(p.volume_db + AudioServer.get_bus_volume_db(AudioServer.get_bus_index(p.bus)), -20.0, "loud enough, music " + str(on))
+		assert_gt(Sound.song_time(), 0.05, "the song moves on")
+		Sound.music("", 0.05)
+		await wait_seconds(0.2)
+	Sound.music_on = was
+
+
+func test_the_other_students_are_hazal_burak_and_recep() -> void:
+	for id: String in ["hazal", "burak", "recep"]:
+		assert_eq(UI.NAMES[id][0], id.capitalize())
+	for id: String in ["elif", "zeynep", "mert", "can"]:
+		assert_false(UI.NAMES.has(id), id)
+	for id: String in Sound.lines:
+		assert_true(UI.NAMES.has(Sound.lines[id].who), "speaker of " + id)

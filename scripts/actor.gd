@@ -43,7 +43,7 @@ const POSES := {
 	"eat": {"uarmR": [-45, 0, 40], "farmR": [-88, 12, 62], "fingR": [-50, 0, 0], "head": [6, 0, 0]},
 }
 const HEAD_TURN := 62.0
-const IRIS := {"elif": Color(0.30, 0.36, 0.20), "mert": Color(0.33, 0.22, 0.12), "guzin": Color(0.24, 0.34, 0.22), "zeynep": Color(0.20, 0.32, 0.44), "sedat": Color(0.26, 0.30, 0.36), "w2": Color(0.24, 0.36, 0.20), "w5": Color(0.24, 0.38, 0.52)}
+const IRIS := {"hazal": Color(0.30, 0.36, 0.20), "recep": Color(0.33, 0.22, 0.12), "guzin": Color(0.24, 0.34, 0.22), "sedat": Color(0.26, 0.30, 0.36), "w2": Color(0.24, 0.36, 0.20), "w5": Color(0.24, 0.38, 0.52)}
 
 const LIPS := {"w1": Color(0.74, 0.20, 0.20), "w2": Color(0.76, 0.34, 0.30), "w3": Color(0.74, 0.30, 0.32), "w4": Color(0.66, 0.08, 0.14), "w5": Color(0.82, 0.30, 0.36), "w6": Color(0.72, 0.10, 0.14)}
 

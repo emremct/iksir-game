@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://buu6ap4b4dajq"
-path="res://.godot/imported/zeynep.glb-a27cdaf5575c64b751b82eb3d296664f.scn"
+uid="uid://u1cn5lpmowby"
+path="res://.godot/imported/recep.glb-60133b68f1bc45c4bc68e5ade98efb90.scn"
 
 [deps]
 
-source_file="res://assets/models/zeynep.glb"
-dest_files=["res://.godot/imported/zeynep.glb-a27cdaf5575c64b751b82eb3d296664f.scn"]
+source_file="res://assets/models/recep.glb"
+dest_files=["res://.godot/imported/recep.glb-60133b68f1bc45c4bc68e5ade98efb90.scn"]
 
 [params]
 

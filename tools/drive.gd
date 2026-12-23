@@ -40,7 +40,7 @@ func _ready() -> void:
 				if not there:
 					_auto(g)
 			Engine.time_scale = was
-	for q in a: # beg=zeynep: chapter 6, Onur asks her from an awkward angle
+	for q in a: # beg=hazal: chapter 6, Onur asks her from an awkward angle
 		if q.begins_with("beg="):
 			var who := q.substr(4)
 			while not (g.player.enabled and g.story.have.has("money")):

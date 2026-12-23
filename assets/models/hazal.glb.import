@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://dxneojefi2h6e"
-path="res://.godot/imported/mert.glb-d86f3bd64d239a8860d14411a2f51de3.scn"
+uid="uid://di54nio2p5kp"
+path="res://.godot/imported/hazal.glb-c031a4967d90a7178298166d49c63a73.scn"
 
 [deps]
 
-source_file="res://assets/models/mert.glb"
-dest_files=["res://.godot/imported/mert.glb-d86f3bd64d239a8860d14411a2f51de3.scn"]
+source_file="res://assets/models/hazal.glb"
+dest_files=["res://.godot/imported/hazal.glb-c031a4967d90a7178298166d49c63a73.scn"]
 
 [params]
 

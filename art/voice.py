@@ -3,12 +3,12 @@ usage: <piper venv python> art/voice.py <model.onnx> [only=id,id] ; writes asset
 import json,os,sys,subprocess,tempfile,wave,numpy as np,soundfile as sf
 from piper import PiperVoice
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); OUT=R+'/assets/voice/'; os.makedirs(OUT,exist_ok=True)
-V={'omer':(1.24,1.04),'onur':(1.13,1.02),'emre':(1.0,.98),'ghost':(1.13,1.0),'n':(.90,.90),'cafer':(.80,.98),'kantinci':(.86,1.06),'elif':(1.46,1.0),'mert':(1.33,1.1),'guzin':(1.34,.96),'sedat':(.91,1.0),'zeynep':(1.52,1.05),'can':(1.08,1.02),'burak':(1.20,1.06),'crowd':(1.1,.98),'w6':(1.38,1.0)}
+V={'omer':(1.24,1.04),'onur':(1.13,1.02),'emre':(1.0,.98),'ghost':(1.13,1.0),'n':(.90,.90),'cafer':(.80,.98),'kantinci':(.86,1.06),'hazal':(1.46,1.0),'recep':(1.33,1.1),'guzin':(1.34,.96),'sedat':(.91,1.0),'burak':(1.20,1.06),'crowd':(1.1,.98),'w6':(1.38,1.0)}
 # (id, who, text on the screen, text for the voice when it differs). Lines that already have a recording with the same text are kept.
 AND=['Türküm, doğruyum, çalışkanım.','İlkem; küçüklerimi korumak, büyüklerimi saymak, yurdumu, milletimi özümden çok sevmektir.','Ülküm; yükselmek, ileri gitmektir.','Ey büyük Atatürk! Açtığın yolda, gösterdiğin hedefe durmadan yürüyeceğime ant içerim.','Varlığım Türk varlığına armağan olsun.','Ne mutlu Türküm diyene!']
 L=[('y1','n','2008. Lise son sınıf. Üçü de on sekizini doldurmuş.','İki bin sekiz. Lise son sınıf. Üçü de on sekizini doldurmuş.'),('y2','emre','Koşun, geç kaldık! Cafer Hoca kürsüde!'),('y3','onur','Of ya... Sabahın köründe sıra mı olunur?','Of ya. Sabahın köründe sıra mı olunur?'),('y4','omer','Arkadan girelim. Görmez.'),
 ('cafer1','cafer','Günaydın arkadaşlar!'),('crowd1','crowd','Sağ ol!'),('cafer2','cafer','Şimdi hep birlikte... Andımız!','Şimdi hep birlikte, andımız!'),('cafer3','cafer','İyi dersler! Dağılabilirsiniz.'),('cafer4','cafer','Onur! Sen dur bakayım.')]
-L+=[('and%d'%(i+1),'elif',t) for i,t in enumerate(AND)]+[('andk%d'%(i+1),'crowd',t) for i,t in enumerate(AND)]
+L+=[('and%d'%(i+1),'hazal',t) for i,t in enumerate(AND)]+[('andk%d'%(i+1),'crowd',t) for i,t in enumerate(AND)]
 L+=[('kose1','emre','Köşemize kimse dokunmamış. Güzel.'),('kose2','omer','Ders boş! Güzin Hoca gelene kadar takılalım.'),('kose3','onur','Dergi, resim, müzik... Hepsini istiyorum!','Dergi, resim, müzik. Hepsini istiyorum!'),
 ('dergi1','omer','Yeni sayı! Boş balonu sen doldur.'),('dergi2','omer','Oğlum, çok iyiydi bu!'),('dergi3','emre','Eh. İdare eder.'),('dergi4','omer','Kimse gülmedi Onur.'),
 ('resim1','omer','Cafer Hoca\'yı çizsene.'),('resim2','emre','Aynısı! Gözlüğü bile kızgın.'),('resim3','omer','Duvara asıyoruz bunu.'),
@@ -16,8 +16,8 @@ L+=[('kose1','emre','Köşemize kimse dokunmamış. Güzel.'),('kose2','omer','D
 ('dans1','emre','Sıkı durun. Yeni karışık kasetim.'),('dans2','onur','Sıraları çekin, pist açılıyor!'),('dans3','onur','Bu okulda sanata yer yok.'),('dans4','guzin','Yerinize! Ders başlıyor.'),
 ('para1','onur','Acıktım. Bol mayonezli bir sosisli şart.'),('para2','omer','Sosisli bir buçuk lira. Sende kaç var?'),('para3','onur','Sıfır. Ama yirmi beş kuruş istesem, kim hayır der?'),
 ('iste1','onur','Yirmi beş kuruşun var mı ya?'),('iste2','onur','Bir yirmi beş kuruş versene. Yarın veririm.'),('iste3','onur','Yirmi beş kuruş lazım. Hayat memat meselesi!'),('iste4','onur','Hocam, yirmi beş kuruşunuz var mı?'),
-('elif1','elif','Al. Ama bu son, Onur.'),('can1','can','Bozuğum yok ki... Aa, varmış!','Bozuğum yok ki. Aa, varmış!'),('burak1','burak','Bilirsen veririm. Yedi kere sekiz?'),('burak2','burak','Doğru! Al bakalım.'),('burak3','burak','Elli altı olacaktı! Neyse, al.'),
-('mert1','mert','Gol at, vereyim!'),('mert2','mert','Golün hakkı! Al.'),('zeynep1','zeynep','Dans etmişsin. Göster, vereyim.'),('zeynep2','zeynep','Rezaletti. Ama değdi.'),
+('burak1','burak','Bilirsen veririm. Yedi kere sekiz?'),('burak2','burak','Doğru! Al bakalım.'),('burak3','burak','Elli altı olacaktı! Neyse, al.'),
+('recep1','recep','Gol at, vereyim!'),('recep2','recep','Golün hakkı! Al.'),('hazal1','hazal','Dans etmişsin. Göster, vereyim.'),('hazal2','hazal','Rezaletti. Ama değdi.'),
 ('sedat1','sedat','Yüz yirmi beşin yüzde yirmisi kaç, Onur?'),('sedat2','sedat','Aferin! Al yirmi beş kuruşunu.'),('sedat3','sedat','Yirmi beş, Onur. Yirmi beş! Al, acıdım.'),
 ('guzin1','guzin','Önce söyle: herkes mi, herkez mi?'),('guzin2','guzin','Doğru. Al, güle güle harca.'),('guzin3','guzin','Sonu s harfiyle, Onur! Of... Al.','Sonu se harfiyle, Onur! Of. Al.'),
 ('para4','onur','Yerde yirmi beş kuruş! Şansa bak.'),('para5','onur','Bir buçuk lira tamam! Kantine!'),('sos1','onur','Abi, bir sosisli! Bol mayonezli!'),('sos2','kantinci','Bunların hepsi yirmi beşlik mi?'),('sos3','kantinci','Mayonez senden. Acıma, bas!'),
@@ -39,8 +39,8 @@ sd=('sedat',[('Tahtadaki bu ne? Küp mü, çorba mı?',['Siz anlamazsınız hoca
 for k,(who,rs) in ARG.items():
     for r,(q,a,b) in enumerate(rs): L+=[(f'{k}{r+1}0',who,q)]+[(f'{k}{r+1}{i+1}','onur',t) for i,t in enumerate(a)]+[(f'{k}{r+1}{i+4}',who,t) for i,t in enumerate(b)]
 # the toast of the film is a sosisli now
-L+=[('omer3','omer','Bir düşünsene! Görünmez olursak sınav sorularına bakarız. Kantinden de bol mayonezli sosisli alırız!'),('onur2','onur','Bol mayonezli mi? Tamam, ben varım.'),('emre12','emre','Kantinde sosisli bitmeden gidelim mi?'),('m12','mert','Sosisli bitiyor, koşun!'),('g5','ghost','Şimdi sıra sosislimde. Parasını verdim sonuçta!'),('g6','ghost','Hâlâ sıcak! Mayonezi de bol!','Hala sıcak! Mayonezi de bol!'),('k1','kantinci','Sosisli nereye gitti yahu?!','Sosisli nereye gitti yahu?'),('e2','emre','Ömer... Şu sosisli uçuyor.','Ömer. Şu sosisli uçuyor.'),('e3','omer','Boş ver. Ye sosislini.')]
-old=json.load(open(OUT+'voice.json',encoding='utf-8')); res={k:dict(v,who={'hoca':'cafer'}.get(v['who'],v['who'])) for k,v in old.items()}
+L+=[('omer3','omer','Bir düşünsene! Görünmez olursak sınav sorularına bakarız. Kantinden de bol mayonezli sosisli alırız!'),('onur2','onur','Bol mayonezli mi? Tamam, ben varım.'),('emre12','emre','Kantinde sosisli bitmeden gidelim mi?'),('m12','recep','Sosisli bitiyor, koşun!'),('g5','ghost','Şimdi sıra sosislimde. Parasını verdim sonuçta!'),('g6','ghost','Hâlâ sıcak! Mayonezi de bol!','Hala sıcak! Mayonezi de bol!'),('k1','kantinci','Sosisli nereye gitti yahu?!','Sosisli nereye gitti yahu?'),('e2','emre','Ömer... Şu sosisli uçuyor.','Ömer. Şu sosisli uçuyor.'),('e3','omer','Boş ver. Ye sosislini.')]
+old=json.load(open(OUT+'voice.json',encoding='utf-8')); res={k:dict(v,who={'hoca':'cafer','elif':'hazal','mert':'recep'}.get(v['who'],v['who'])) for k,v in old.items() if k not in('elif1','can1','mert1','mert2','zeynep1','zeynep2')}
 lines=[dict(id=q[0],who=q[1],text=q[2],say=(q[3] if len(q)>3 else q[2]).replace('...','.').replace('?!','?')) for q in L if not(q[0] in old and old[q[0]]['text']==q[2] and os.path.exists(OUT+q[0]+'.ogg'))]
 voice=PiperVoice.load(sys.argv[1]); tmp=tempfile.mkdtemp()
 TR='silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.02,areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.08,areverse'
