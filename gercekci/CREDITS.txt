@@ -1,4 +1,22 @@
-Realistic test of İksir. New here, all CC0 (free to use and share):
-- People: body, skins, clothes, shoes, brows from the MakeHuman asset packs (makehumancommunity.org): makehuman_system_assets, skins01, suits01, shoes01. The faces are invented.
-- Photo materials and the yard behind the windows from Poly Haven (polyhaven.com): terrazzo_tiles, painted_plaster_wall, oak_veneer_01, urban_courtyard_02.
-Everything else: see README.md of the project.
+İksir, realistic version
+
+The school, the street, people, props, posters, cartoons, music and sound effects were made for this game. The bands and the magazine are invented.
+
+| What | From | Licence |
+|---|---|---|
+| Terrain3D 1.1 (hills) | Tokisan Games | MIT |
+| Sky3D 2.1 (sky) | Tokisan Games, J. Cuéllar | MIT, see `addons/sky_3d/ThirdParty.md` for its pictures |
+| Phantom Camera 0.12 (cameras) | Marcus Skov | MIT |
+| GUT 9.7 (tests) | Butch Wesley | MIT |
+| `beige_wall_001`, `plastered_wall`, `terrazzo_tiles`, `oak_wood_planks`, `plywood`, `clean_asphalt`, `cobblestone_floor_04`, `concrete_pavers`, `fabric_pattern_07` | [Poly Haven](https://polyhaven.com) | CC0 |
+| `Ground037`, `Rock023` | [ambientCG](https://ambientcg.com) | CC0 |
+| Bodies, skins, hair and clothes of the people: [MakeHuman](http://www.makehumancommunity.org) base mesh and community asset packs, put together with the Blender add-on MPFB | MakeHuman community | CC0 |
+| `urban_courtyard_02` (houses), `tree_small_02` (trees), `medieval_blocks_05`, `cobblestone_square`, `pavement_03`, `asphalt_02`, `leafy_grass`, `painted_plaster_wall`, `terrazzo_tiles`, `oak_veneer_01`, `wood_table_worn`, `decor_shop`, `witsand_woolshop`, `warm_restaurant_night` (shop windows) | [Poly Haven](https://polyhaven.com) | CC0 |
+| Synthetic voices of the cast: Eleven v4 | [elevenlabs.io](https://elevenlabs.io) | free plan: non-commercial, with credit |
+| Universal Animation Library (walks, gestures, dances) | [Quaternius](https://quaternius.com) | CC0 |
+| three.js (opening) | three.js authors | MIT |
+| GSAP (opening) | Webflow | [standard licence](https://gsap.com/standard-license), free of charge |
+| Synthetic voices of the crowd: Piper, model `tr_TR-dfki-medium` | [Piper voices](https://huggingface.co/rhasspy/piper-voices) | CC BY-NC-SA 4.0 |
+
+Because of the voices, the recordings in `assets/voice` may be shared and changed only for non-commercial use, with credit and under the same licence.
+The voices are computer voices, not the real people. The faces are invented too: hair, glasses and clothes follow the film, but nobody is a copy of a real person.
