@@ -350,6 +350,6 @@ func _process(_dt: float) -> void:
 	if c == null:
 		return
 	var p := c.global_position
-	var inside := p.x > -5.1 and p.x < 5.1 and p.z > -0.1 and p.z < 7.1 and p.y < 3.4
+	var inside := not (street and street.visible) and p.x > -5.1 and p.x < 5.1 and p.z > -0.1 and p.z < 7.1 and p.y < 3.4
 	if view.visible != inside:
 		view.visible = inside

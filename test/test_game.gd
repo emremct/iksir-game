@@ -92,3 +92,17 @@ func test_the_other_students_are_hazal_burak_and_recep() -> void:
 		assert_false(UI.NAMES.has(id), id)
 	for id: String in Sound.lines:
 		assert_true(UI.NAMES.has(Sound.lines[id].who), "speaker of " + id)
+
+
+func test_the_school_window_stays_away_from_the_evening_street() -> void:
+	var w := World.new()
+	add_child_autofree(w)
+	var c := Camera3D.new()
+	add_child_autofree(c)
+	c.position = Vector3(0, 1.5, 3)
+	c.make_current()
+	await wait_physics_frames(4)
+	assert_true(w.view.visible, "the yard is behind the windows of the classroom")
+	w.show_street(true)
+	await wait_physics_frames(4)
+	assert_false(w.view.visible, "but not in the evening, even if the camera is still in the classroom")
