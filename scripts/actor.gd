@@ -68,7 +68,7 @@ const LAG := {"shldL": 1.1, "shldR": 1.1, "uarmL": 1.0, "uarmR": 1.0, "farmL": 0
 const REACH := {
 	"drink": {"R": ["head", Vector3(-0.012, 0.024, 0.160)]}, "smoke": {"R": ["head", Vector3(-0.022, 0.012, 0.130)]}, "eat": {"R": ["head", Vector3(-0.012, 0.004, 0.165)]},
 	"think": {"R": ["head", Vector3(-0.020, -0.034, 0.110)]}, "facepalm": {"R": ["head", Vector3(-0.030, 0.135, 0.125)]}, "fix_glasses": {"R": ["head", Vector3(-0.030, 0.072, 0.128)]},
-	"scratch": {"R": ["head", Vector3(-0.085, 0.150, -0.045)]}, "hair": {"R": ["head", Vector3(-0.060, 0.190, 0.070)]}, "sit_bored": {"R": ["head", Vector3(-0.058, 0.010, 0.082)]},
+	"scratch": {"R": ["head", Vector3(-0.085, 0.150, -0.045)]}, "hair": {"R": ["head", Vector3(-0.060, 0.190, 0.070)]}, "sit_bored": {"R": ["head", Vector3(-0.058, 0.010, 0.082)], "L": ["hips", Vector3(0.150, 0.240, 0.410)]},
 	"shock": {"R": ["head", Vector3(-0.108, 0.150, 0.030)], "L": ["head", Vector3(0.108, 0.150, 0.030)]},
 	"sit_bench": {"R": ["hips", Vector3(-0.130, 0.110, 0.300)], "L": ["hips", Vector3(0.130, 0.110, 0.300)]},
 	"pockets": {"R": ["hips", Vector3(-0.140, -0.085, 0.050)], "L": ["hips", Vector3(0.140, -0.085, 0.050)]},
@@ -116,6 +116,7 @@ var gaze: Node3D ## looks at this node
 var gaze_at := Vector3.INF ## ... or at this point
 var smile := 0.2
 var mood := 0.0 ## eyebrows: -1 angry, +1 surprised
+var snug := 0.0 ## 1 when a wall touches the shoulder
 var seat := 0.46 ## height of the seat when sitting
 var talk: Array = [] ## loudness of the line being spoken, 20 values a second
 var talk_time := 0.0
@@ -517,6 +518,10 @@ func _animate(dt: float) -> void:
 			for i: int in [12, 13, 23, 24]:
 				_out[i] = Quaternion.IDENTITY.slerp(_out[i], a2) if a2 <= 1.0 else _out[i] * Quaternion.IDENTITY.slerp(_out[i], a2 - 1.0)
 		_lay("jog", _phase * Motion.length("jog"), run * _walk, ALL)
+	if snug > 0.0 and step > 0.0 and not sitting: # no swinging arms beside a wall
+		_lay("idle", tt, snug * 0.85, ARMS)
+		_out[6] = Quaternion(Vector3(0, 0, 1), -0.24 * snug) * _out[6]
+		_out[17] = Quaternion(Vector3(0, 0, 1), 0.24 * snug) * _out[17]
 	if groove > 0.0 and not sitting:
 		_lay("dance", beat * 0.5 * Motion.length("dance"), groove, ALL)
 	if _one != "":

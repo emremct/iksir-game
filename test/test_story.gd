@@ -135,3 +135,45 @@ func test_stirring_with_uneven_touches() -> void:
 		await wait_seconds(0.1)
 	assert_between(m._fill, 0.2, 0.6, "three and a half turns fill about a third")
 	_finger(77, Vector2(700, 300), false)
+
+
+func test_nobody_stands_in_a_wall_while_collecting() -> void:
+	await _nobody_in_a_wall(5)
+
+
+func test_nobody_stands_in_a_wall_while_asking_for_coins() -> void:
+	await _nobody_in_a_wall(6)
+
+
+func test_nobody_stands_in_a_wall_while_onur_is_invisible() -> void:
+	await _nobody_in_a_wall(11)
+
+
+func _nobody_in_a_wall(chapter: int) -> void:
+	await _start(chapter)
+	var walls: Array = JSON.parse_string(FileAccess.get_file_as_string("res://assets/light/school.json")).colliders
+	var seen := 0
+	for a: Actor in g.people.values():
+		if not a.visible or a._target.has("_hip"):
+			continue
+		seen += 1
+		var p := a.global_position
+		for c: Array in walls:
+			if c[5] > 0.3 and c[2] < 1.0:
+				var near := Vector2(clampf(p.x, c[0], c[3]), clampf(p.z, -c[4], -c[1]))
+				if near.distance_to(Vector2(p.x, p.z)) < 0.15:
+					fail_test("chapter %d: %s stands in %s" % [chapter, a.who, c])
+	assert_gt(seen, 2, "people were there to look at")
+
+
+func test_people_and_the_front_of_the_school_are_solid() -> void:
+	await _start(5)
+	g.player.put(Vector3(7.7, 0, -2.4), PI)
+	g.ui.auto_stick = Vector2(0, -1)
+	g.player.look_along(0.0)
+	await wait_seconds(1.6)
+	var r: Vector3 = g.people.recep.global_position
+	assert_gt(Vector2(g.player.global_position.x - r.x, g.player.global_position.z - r.z).length(), 0.4, "does not walk through Recep")
+	g.player.put(Vector3(11.4, 0, 9.0), PI)
+	await wait_seconds(1.4)
+	assert_gt(g.player.global_position.z, 7.2, "does not walk through the outside wall")

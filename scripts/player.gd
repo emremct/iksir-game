@@ -4,6 +4,7 @@ extends CharacterBody3D
 
 const WALK := 1.9
 const RUN := 3.9
+const ROOM := 0.52 ## closest that two people come to each other
 
 var actor: Actor
 var pcam: PhantomCamera3D
@@ -15,6 +16,7 @@ var enabled := false:
 			velocity = Vector3.ZERO
 			if actor:
 				actor.speed = 0.0
+				actor.snug = 0.0
 var top_speed := RUN
 var aim: Node3D
 var moving := 0.0 ## seconds since it last stood still, 0 when still
@@ -36,7 +38,7 @@ func _ready() -> void:
 	floor_snap_length = 0.3
 	var s := CollisionShape3D.new()
 	var c := CapsuleShape3D.new()
-	c.radius = 0.22
+	c.radius = 0.32 # shoulders and swinging arms stay out of the walls
 	c.height = 1.5
 	s.shape = c
 	s.position.y = 0.77
@@ -110,11 +112,14 @@ func _process(delta: float) -> void:
 	var flat := Vector3(velocity.x, 0, velocity.z).move_toward(want.normalized() * speed, 16.0 * delta)
 	velocity = Vector3(flat.x, velocity.y - 14.0 * delta if not is_on_floor() else -0.5, flat.z)
 	move_and_slide()
+	_make_room()
 	var real := Vector2(get_real_velocity().x, get_real_velocity().z).length()
 	actor.speed = lerpf(actor.speed, real if real > 0.2 else 0.0, 1.0 - exp(-14.0 * delta))
+	actor.snug = move_toward(actor.snug, 1.0 if is_on_wall() else 0.0, delta * 5.0)
 	actor.global_position = global_position
 	if want.length() > 0.1:
-		actor.rotation.y = lerp_angle(actor.rotation.y, atan2(want.x, want.z), 1.0 - exp(-11.0 * delta))
+		var way := get_real_velocity() if real > 0.4 else want # along a wall he looks where he goes, not into the wall
+		actor.rotation.y = lerp_angle(actor.rotation.y, atan2(way.x, way.z), 1.0 - exp(-11.0 * delta))
 	if real > 0.35:
 		moving += delta
 		still = 0.0
@@ -122,3 +127,20 @@ func _process(delta: float) -> void:
 		still += delta
 		if still > 0.08:
 			moving = 0.0
+
+
+## Nobody walks through anybody: steps aside from people who stand or walk in the way.
+func _make_room() -> void:
+	for o: Node in actor.get_parent().get_children():
+		var a := o as Actor
+		if a == null or a == actor or not a.visible or a._target.has("_hip"): # those who sit are kept apart by their benches
+			continue
+		var d := global_position - a.global_position
+		if absf(d.y) > 1.2:
+			continue
+		d.y = 0.0
+		var gap := ROOM - d.length()
+		if gap > 0.0:
+			var out := d.normalized() if d.length() > 0.01 else -actor.global_basis.z
+			if move_and_collide(out * gap) != null: # a wall behind: slide past instead
+				move_and_collide(out.cross(Vector3.UP) * gap)

@@ -6,12 +6,12 @@ const H := PI / 2
 ## name, place, yaw, and (for what one can walk into) half width and half depth
 const SCHOOL := [
 	# classroom
-	["bag_b", Vector3(2.98, 0, 4.22), -H + 0.35], ["bag_a", Vector3(-0.02, 0, 4.46), -H - 0.3], ["bag_c", Vector3(-1.86, 0, 2.55), -H + 0.2], ["bag_a", Vector3(1.75, 0, 2.28), -H + 0.5],
+	["bag_b", Vector3(2.98, 0, 4.22), -H + 0.35], ["bag_a", Vector3(-0.46, 0, 4.42), -H - 0.3], ["bag_c", Vector3(-1.86, 0, 2.55), -H + 0.2], ["bag_a", Vector3(1.75, 0, 2.28), -H + 0.5],
 	["coat_a", Vector3(-2.17, 0.79, 0.11), 0.0], ["coat_b", Vector3(-1.33, 0.75, 0.12), 0.05], ["coat_a", Vector3(-0.77, 0.79, 0.11), -0.04],
 	["tvcart", Vector3(-4.45, 0, 6.60), H + 0.35, 0.4, 0.35], ["globe", Vector3(-4.12, 0.876, 5.36), 1.2],
 	["testbooks", Vector3(-0.36, 0.737, 1.74), -H + 0.2], ["notebook_open", Vector3(1.42, 0.737, 3.86), H], ["testbooks", Vector3(-2.18, 0.737, 3.30), H - 0.3], ["notebook_open", Vector3(-2.16, 0.737, 3.92), H + 0.1],
-	["eraser_sponge", Vector3(-4.92, 0.985, 4.85), H], ["phone", Vector3(3.09, 0.741, 4.66), 2.0], ["keys", Vector3(2.80, 0.741, 4.64), 0.6], ["taso", Vector3(2.76, 0.741, 6.52), 0.3],
-	["camera2006", Vector3(3.62, 0.95, 6.94), PI - 0.3], ["cdpile", Vector3(3.18, 0.95, 6.93), PI], ["discman", Vector3(2.62, 0.95, 6.92), PI + 0.2], ["magpile", Vector3(4.16, 0.45, 5.0), -H],
+	["eraser_sponge", Vector3(-4.92, 0.985, 4.85), H], ["phone", Vector3(2.76, 0.741, 5.02), 2.0], ["keys", Vector3(2.72, 0.741, 4.66), 0.6], ["taso", Vector3(2.76, 0.741, 6.52), 0.3],
+	["camera2006", Vector3(3.62, 0.95, 6.94), PI - 0.3], ["cdpile", Vector3(3.18, 0.95, 6.93), PI], ["discman", Vector3(2.62, 0.95, 6.92), PI + 0.2], ["magpile", Vector3(4.16, 0.45, 5.0), -H, 0.25, 0.25],
 	# corridor
 	["payphone", Vector3(-7.45, 1.02, -0.41), PI], ["noticeboard2006", Vector3(14.6, 1.22, -0.225), PI], ["sebil", Vector3(-1.15, 0, -0.45), PI, 0.74, 0.25], ["trashbin", Vector3(-2.35, 0, -0.45), 0.0, 0.18, 0.18],
 	["bag_c", Vector3(-11.6, 0.46, -0.45), PI + 0.3], ["globe", Vector3(-9.9, 0.767, 2.75), 0.4], ["tea", Vector3(-9.05, 0.767, 2.72), 0.2], ["phone_flip", Vector3(-8.8, 0.767, 3.0), 0.9],

@@ -60,9 +60,9 @@ func title() -> void:
 	g.hide_all()
 	g.cine.priority = 20
 	g.world.show_street(false)
-	g.place("omer", Vector3(SEAT_X, 0, 6.4), Game.W, "sit")
+	g.place("omer", Vector3(SEAT_X, 0, 6.28), Game.W, "sit")
 	g.place("onur", Vector3(SEAT_X, 0, 5.6), Game.W, "sit_bored")
-	g.place("emre", Vector3(SEAT_X, 0, 4.8), Game.W, "sit")
+	g.place("emre", Vector3(SEAT_X, 0, 4.92), Game.W, "sit")
 	_p("omer").pose_mix("think", "sit", 100.0)
 	var pot := Potion.new()
 	g.add_child(pot)
@@ -212,9 +212,9 @@ func run(chapter: int) -> void:
 
 ## The three in their corner at the back.
 func seat_boys() -> void:
-	g.place("omer", Vector3(SEAT_X, 0, 6.4), Game.W, "sit")
+	g.place("omer", Vector3(SEAT_X, 0, 6.28), Game.W, "sit")
 	g.place("onur", Vector3(SEAT_X, 0, 5.6), Game.W, "sit")
-	g.place("emre", Vector3(SEAT_X, 0, 4.8), Game.W, "sit")
+	g.place("emre", Vector3(SEAT_X, 0, 4.92), Game.W, "sit")
 
 
 func single(who: String, side := 0.0, fov := 34.0) -> void:
@@ -516,7 +516,7 @@ func dance() -> void:
 	Sound.ambience("")
 	var boys: Array[Actor] = [emre, onur, omer]
 	for i in 3:
-		g.place(boys[i].who, Vector3(1.55, 0, 4.55 + i * 0.98), Game.W, "d0")
+		g.place(boys[i].who, Vector3(1.55, 0, 4.52 + i * 0.86), Game.W, "d0")
 		boys[i].smile = 0.8
 	for q: Array in [["hazal", Vector3(-1.55, 0, 1.45)], ["burak", Vector3(0.25, 0, 1.45)]]:
 		var a := g.place(q[0], q[1], Game.W + 2.2, "sit")
@@ -550,9 +550,9 @@ func dance() -> void:
 	g.place("hazal", Vector3(-1.55, 0, 1.45), Game.W, "sit")
 	g.place("burak", Vector3(0.25, 0, 1.45), Game.W, "sit")
 	g.place("guzin", Vector3(0.05, 0, 4.66), PI / 2, "scold")
-	g.place("onur", Vector3(1.62, 0, 4.95), Game.W, "folded")
-	g.place("emre", Vector3(2.15, 0, 4.15), Game.W, "cower")
-	g.place("omer", Vector3(1.75, 0, 6.25), Game.W, "cower")
+	g.place("onur", Vector3(1.62, 0, 5.15), Game.W, "folded")
+	g.place("emre", Vector3(1.95, 0, 4.50), Game.W, "cower")
+	g.place("omer", Vector3(1.75, 0, 6.12), Game.W, "cower")
 	omer.gaze = guzin
 	emre.gaze = guzin
 	await argue("gz", guzin, onur)
@@ -592,11 +592,11 @@ func coins() -> void:
 	await g.say("para3", 0.2)
 	await u.fade(1.0, 0.3)
 	g.place("onur", Vector3(1.55, 0, 5.2), Game.W)
-	g.place("burak", Vector3(0.25, 0, 3.6), Game.W, "sit_bored")
+	g.place("burak", Vector3(0.16, 0, 3.6), Game.W, "sit_bored")
 	g.place("hazal", Vector3(-1.2, 0, -2.75), 0.0, "hips")
 	g.place("sedat", Vector3(-7.4, 0, -2.6), 0.4, "back")
 	g.place("guzin", Vector3(13.2, 0, -2.6), -0.4, "folded")
-	g.place("recep", Vector3(9.6, 0, -0.62), PI, "folded")
+	g.place("recep", RECEP, PI, "folded")
 	g.place("kantinci", Vector3(23.2, 0, -0.2), Game.W)
 	for w in ["burak", "hazal", "sedat", "guzin", "recep"]:
 		var a := _p(w)
@@ -894,6 +894,8 @@ func idea() -> void:
 
 # ================================================================== the ingredients
 
+const RECEP := Vector3(7.7, 0, -0.62) ## by the free wall between the bench and the lockers
+
 func ingredients() -> void:
 	var u := g.ui
 	Sound.music("idle")
@@ -906,7 +908,7 @@ func ingredients() -> void:
 	var k := g.place("kantinci", Vector3(23.2, 0, -0.2), Game.W, "idle")
 	g.place("hazal", Vector3(5.5, 0, -0.50), PI, "sit_bench")
 	_p("hazal").seat = 0.46
-	g.place("recep", Vector3(9.6, 0, -0.62), PI, "folded")
+	g.place("recep", RECEP, PI, "folded")
 	g.place("cafer", Vector3(-6, 0, -2.2), PI / 2, "back")
 	for a: Actor in [_p("onur"), _p("emre"), k, _p("hazal")]:
 		a.gaze = _p("omer")
@@ -1149,9 +1151,9 @@ func formula() -> void:
 func mixing() -> void:
 	var u := g.ui
 	Sound.music("work")
-	g.place("omer", Vector3(SEAT_X, 0, 6.4), Game.W, "sit")
+	g.place("omer", Vector3(SEAT_X, 0, 6.28), Game.W, "sit")
 	g.place("onur", Vector3(SEAT_X, 0, 5.6), Game.W, "sit")
-	g.place("emre", Vector3(SEAT_X, 0, 4.8), Game.W, "sit")
+	g.place("emre", Vector3(SEAT_X, 0, 4.92), Game.W, "sit")
 	for w in ["omer", "onur", "emre"]:
 		_p(w).gaze_at = DESK + Vector3(0, 0.05, 0)
 	g.shot(Vector3(1.35, 1.5, 5.30), Vector3(3.35, 0.95, 5.60), 44.0, Vector3(0.2, -0.05, 0.1), 6.0)
@@ -1357,8 +1359,8 @@ func drink() -> void:
 	g.shot(Vector3(-2.95, 1.45, 6.9), Vector3(-3.6, 0.85, 1.0), 48.0, Vector3(0, 0.1, -0.2), 6.0)
 	omer.gaze = null
 	emre.gaze = null
-	g.walk(emre, [Vector3(-3.25, 0, 2.5), Vector3(-3.9, 0, 0.8), Vector3(-3.9, 0, -1.6)], 1.7)
-	g.walk(omer, [Vector3(-3.55, 0, 2.9), Vector3(-3.9, 0, 1.0), Vector3(-3.9, 0, -1.4)], 1.5)
+	g.walk(emre, [Vector3(-3.25, 0, 2.5), Vector3(-3.42, 0, 1.4), Vector3(-3.9, 0, 0.7), Vector3(-3.9, 0, -1.6)], 1.7)
+	g.walk(omer, [Vector3(-3.5, 0, 2.9), Vector3(-3.46, 0, 1.4), Vector3(-3.9, 0, 0.7), Vector3(-3.9, 0, -1.4)], 1.5)
 	await g.say("n16", 0.3)
 	_hop(onur)
 	await g.say("ghost3", 0.5)
@@ -1540,7 +1542,7 @@ func taksim() -> void:
 	bag.append(tram)
 	tram.global_position = o + Vector3(0, 10.9, -96)
 	Props.light(tram)
-	var walkers: Array[Actor] = [g.place("hazal", o + Vector3(2.1, SmokeGame.ground(36), -36), 0.0), g.place("burak", o + Vector3(-2.2, 11.0, -84), 0.0)]
+	var walkers: Array[Actor] = [g.place("hazal", o + Vector3(2.1, SmokeGame.ground(36.3) + 0.06, -36.3), 0.0), g.place("burak", o + Vector3(-2.2, 11.0, -84), 0.0)]
 	var m := _game(SmokeGame.new()) as SmokeGame
 	m.boys = boys
 	m.rest = func() -> void:
@@ -1578,7 +1580,7 @@ func taksim() -> void:
 					var z := -(w.global_position.z - o.z) - dt * 1.1
 					if z > from - 30.0:
 						w.speed = 1.1
-						w.global_position = Vector3(w.global_position.x, SmokeGame.ground(z), o.z - z)
+						w.global_position = Vector3(w.global_position.x, SmokeGame.ground(z) + (0.06 if z > 8.0 and z < 40.0 else 0.0), o.z - z) # over the edges of the steps
 			seller.gaze = boys[0]
 			await get_tree().process_frame
 	for b in boys:

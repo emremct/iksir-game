@@ -208,6 +208,8 @@ func _build_walls(list: Array) -> void:
 	add_child(body)
 	for c: Array in list:
 		_box(body, at(c[0], c[1], c[2]), at(c[3], c[4], c[5]))
+	for x: Array in [[5.2, 16.2], [-14.2, -5.2]]: # the front of the school where there is no room behind it
+		_box(body, Vector3(x[0], 0, 7.0), Vector3(x[1], 3.2, 7.2))
 	_box(body, Vector3(-40, -1, -20), Vector3(40, 0, 45))
 
 
