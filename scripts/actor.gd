@@ -73,7 +73,31 @@ const REACH := {
 	"sit_bench": {"R": ["hips", Vector3(-0.130, 0.110, 0.300)], "L": ["hips", Vector3(0.130, 0.110, 0.300)]},
 	"pockets": {"R": ["hips", Vector3(-0.140, -0.085, 0.050)], "L": ["hips", Vector3(0.140, -0.085, 0.050)]},
 }
+const LOWER := Vector3(0, -0.054, -0.006) ## a realistic face sits lower on its neck joint than a drawn one
 const SHUT := -3.4 ## degrees the jaw turns to close the sculpted mouth
+## The realistic people: what they wear, and the colour of the hair.
+const REAL := { ## written by art/real.py -- list
+	"onur": {"brow": "eyebrow010", "hair": "3A2B22", "cut": "cut_short01", "suit": "male_casualsuit03", "shoes": "shoes05", "shoe": "A81C18"},
+	"omer": {"brow": "eyebrow006", "hair": "3E2F26", "cut": "cut_short02", "suit": "male_casualsuit03", "shoes": "shoes02"},
+	"emre": {"brow": "eyebrow001", "hair": "2C221C", "cut": "cut_short02", "suit": "male_casualsuit05", "shoes": "shoes03"},
+	"cafer": {"brow": "eyebrow005", "hair": "D8D5CE", "suit": "toigo_male_suit_3", "shoes": "shoes04", "shoe": "3A2418", "vest": "2A2622"},
+	"sedat": {"brow": "eyebrow010", "hair": "3A3633", "cut": "cut_short01", "suit": "male_casualsuit05", "shoes": "shoes04", "shoe": "3A2A1E"},
+	"kantinci": {"brow": "eyebrow001", "hair": "241E1B", "suit": "male_casualsuit03", "shoes": "shoes04", "shoe": "2A2624"},
+	"guzin": {"brow": "eyebrow006", "hair": "4A3228", "suit": "toigo_female_double-breasted_suit", "shoes": "shoes04", "shoe": "4A2028"},
+	"hazal": {"brow": "eyebrow011", "hair": "4A3428", "cut": "cut_long01", "suit": "male_casualsuit05", "shoes": "shoes04", "shoe": "26262A"},
+	"recep": {"brow": "eyebrow002", "hair": "4E3B2B", "cut": "cut_short01", "suit": "male_casualsuit03", "shoes": "shoes06", "vest": "465067"},
+	"burak": {"brow": "eyebrow001", "hair": "1C1613", "cut": "cut_short04", "suit": "male_casualsuit03", "shoes": "shoes05", "shoe": "2F6A44", "vest": "465067"},
+	"kiz": {"brow": "eyebrow004", "hair": "2A1E19", "cut": "cut_ponytail01", "suit": "male_casualsuit03", "shoes": "shoes04", "shoe": "3A3A42", "vest": "465067"},
+	"oglan": {"brow": "eyebrow002", "hair": "6E5A42", "cut": "cut_short02", "suit": "male_casualsuit05", "shoes": "shoes04", "shoe": "2A2A30"},
+	"w1": {"brow": "eyebrow011", "hair": "2E201A", "cut": "cut_long01", "suit": "male_casualsuit02", "shoes": "toigo_ballet_flats", "shoe": "C9A24C"},
+	"w2": {"brow": "eyebrow006", "hair": "6A3E2A", "cut": "cut_toigo_curled_under_bob", "suit": "male_casualsuit05", "shoes": "toigo_ballet_flats", "shoe": "22284A"},
+	"w3": {"brow": "eyebrow011", "hair": "2A1A14", "suit": "male_casualsuit05", "shoes": "toigo_ballet_flats", "shoe": "7C2B49"},
+	"w4": {"brow": "eyebrow011", "hair": "221814", "cut": "cut_rehmanpolanski_hair_bun_brown", "suit": "male_casualsuit02", "shoes": "toigo_ballet_flats", "shoe": "1E1A1C"},
+	"w5": {"brow": "eyebrow006", "hair": "9A8058", "cut": "cut_toigo_blunt_bob", "suit": "male_casualsuit02", "shoes": "toigo_ballet_flats", "shoe": "C9CCD6"},
+	"w6": {"brow": "eyebrow006", "hair": "3E2C22", "cut": "cut_ponytail01", "suit": "toigo_female_suit_2", "shoes": "toigo_ballet_flats", "shoe": "2A1C1A"},
+}
+static var cartoon := false ## the drawn people of 2006, for comparison
+var real := false
 
 var who := ""
 var skel: Skeleton3D
@@ -142,6 +166,7 @@ var _round := 0.0
 var _mood := 0.0
 var _lift := 0.0
 var _leg := 0.8
+var _eye_h := 1.52
 var _thigh := 0.36
 var _foot_l := false
 var _root: Node3D
@@ -175,7 +200,8 @@ static func create(name_: String) -> Actor:
 
 
 func _ready() -> void:
-	var root: Node3D = (load("res://assets/models/%s.glb" % who) as PackedScene).instantiate()
+	real = not cartoon and ResourceLoader.exists("res://assets/models/real/%s.glb" % who)
+	var root: Node3D = (load("res://assets/models/%s%s.glb" % ["real/" if real else "", who]) as PackedScene).instantiate()
 	add_child(root)
 	_root = root
 	Motion.ready()
@@ -185,6 +211,9 @@ func _ready() -> void:
 		m.custom_aabb = AABB(Vector3(-1.2, -0.3, -1.2), Vector3(2.4, 2.9, 2.4))
 		for i in m.mesh.get_surface_count():
 			var kind := m.mesh.surface_get_material(i).resource_name
+			if real:
+				_dress(m, i, kind)
+				continue
 			var s := Look.material("eye" if kind.begins_with("eye") else "actor")
 			if kind == "lens":
 				var g := StandardMaterial3D.new()
@@ -212,6 +241,7 @@ func _ready() -> void:
 	for b: String in Motion.bones:
 		_ids.append(_bone.get(b, -1))
 	_leg = _rest.hips.origin.y
+	_eye_h = skel.get_bone_global_rest(_bone.lidL).origin.y if real else _leg * 1.90
 	_thigh = absf(_rest.shinL.origin.y)
 	hand_r = BoneAttachment3D.new()
 	hand_r.bone_name = "handR"
@@ -228,6 +258,35 @@ func _ready() -> void:
 	add_child(_seen)
 	pose("idle", 100.0)
 	_animate(1.0)
+
+
+## Gives a part of a realistic person its material.
+func _dress(m: MeshInstance3D, i: int, kind: String) -> void:
+	var s := cloth_of(who, kind)
+	if kind == "eyes":
+		eye = s
+	mats.append(s)
+	m.set_surface_override_material(i, s)
+
+
+static func cloth_of(who: String, kind: String) -> ShaderMaterial:
+	var r: Dictionary = REAL[who]
+	var at := func(n: String) -> Texture2D: return Look.texture("real/" + n)
+	var s: ShaderMaterial
+	if kind == "eyes":
+		s = Look.material("real_eye")
+	elif kind == "hair":
+		s = Look.material("strands", {"tex": at.call("hair"), "cut_tex": at.call(r.cut) if r.has("cut") else null})
+	elif kind == "lash":
+		s = Look.material("lash", {"tex": at.call("eyelashes01"), "brow_tex": at.call(r.brow)})
+	else:
+		var c := Color(r.hair as String).srgb_to_linear()
+		s = Look.material("real", {"tex": at.call(who + "_skin"), "folds": at.call(r.suit + "_n"), "shoe_tex": at.call(r.shoes), "teeth_tex": at.call("teeth"), "detail": Look.texture("detail"), "fair": Look.texture("fair"), "hair_color": Vector3(c.r, c.g, c.b)})
+		for k: Array in [["shoe", "tint"], ["vest", "vest"]]:
+			if r.has(k[0]):
+				var t := Color(r[k[0]] as String).srgb_to_linear()
+				s.set_shader_parameter(k[1], Vector3(t.r, t.g, t.b))
+	return s
 
 
 ## Changes the pose. A higher speed gets there sooner; 100 is at once.
@@ -497,7 +556,7 @@ func _animate(dt: float) -> void:
 	if gaze and is_instance_valid(gaze):
 		at = gaze.head_position() if gaze is Actor else gaze.global_position
 	if at != Vector3.INF:
-		var l := _root.global_transform.affine_inverse() * at - Vector3(0, _leg * 1.90 + _hip, 0)
+		var l := _root.global_transform.affine_inverse() * at - Vector3(0, _eye_h + _hip, 0)
 		aim = Vector2(rad_to_deg(atan2(l.x, l.z)), -rad_to_deg(atan2(l.y, Vector2(l.x, l.z).length())))
 		if absf(aim.x) > 115.0:
 			aim = Vector2.ZERO
@@ -523,6 +582,10 @@ func _animate(dt: float) -> void:
 	_eyes = _eyes.lerp((aim + _dart - _look).clamp(Vector2(-24, -13), Vector2(24, 13)), 1.0 - exp(-26.0 * dt))
 	add.chest += Vector3(0, _look.x * 0.12, 0)
 	add.neck = Vector3(_look.y * 0.35, _look.x * 0.38, 0)
+	if real: # the recordings carry the head in front of the chest; on a real neck that looks like a hunch
+		add.neck.x -= 9.0
+		add.head.x -= 1.0
+		add.chest.x -= 3.0 if not sitting else 0.0
 	add.head += Vector3(_look.y * 0.65 - 9.0 * _walk, _look.x * 0.50, -_look.x * 0.05) # the recording looks at the floor when it walks
 	# ---- put it together
 	for i in _ids.size():
@@ -628,7 +691,7 @@ func _hands(habit: Dictionary, k: float, sp: float) -> void:
 		var g := q_chest * _out[i]
 		var from: Vector3 = p_chest + q_chest * _rest["shld" + s].origin + g * _rest["uarm" + s].origin
 		var on_head: bool = _hold_at[s][0] == "head"
-		var to: Vector3 = (p_head + q_head * _hold_at[s][1]) if on_head else _out[0] * _hold_at[s][1]
+		var to: Vector3 = (p_head + q_head * (_hold_at[s][1] + (LOWER if real else Vector3.ZERO))) if on_head else _out[0] * _hold_at[s][1]
 		var side := 1.0 if s == "L" else -1.0
 		var d0: Vector3 = _rest["farm" + s].origin.normalized()
 		var a: float = _rest["farm" + s].origin.length()
@@ -661,7 +724,7 @@ func _face(dt: float, loud: float, _aim: Vector2) -> void:
 	var lid := 1.0 if _blink < 0.0 else 0.0
 	_mood = lerpf(_mood, mood, 1.0 - exp(-9.0 * dt))
 	_smile = lerpf(_smile, smile, 1.0 - exp(-7.0 * dt))
-	var lids := lerpf(clampf(-_mood * 9.0 + (_look.y * 0.1 + _eyes.y) * 0.55 + _smile * 5.0, -10.0, 22.0), 46.0, lid)
+	var lids := lerpf((-6.0 if real else 0.0) + clampf(-_mood * 9.0 + (_look.y * 0.1 + _eyes.y) * 0.55 + _smile * 5.0, -10.0, 22.0), 40.0 if real else 46.0, lid)
 	for s: String in ["L", "R"]:
 		skel.set_bone_pose_rotation(_bone["lid" + s], Quaternion(Vector3.RIGHT, lids * RAD))
 		var side := 1.0 if s == "L" else -1.0
@@ -683,11 +746,11 @@ func _face(dt: float, loud: float, _aim: Vector2) -> void:
 				want *= 0.55
 	_open = lerpf(_open, want, 1.0 - exp(-26.0 * dt))
 	_round = lerpf(_round, ring * clampf(want * 2.0, 0.0, 1.0), 1.0 - exp(-16.0 * dt))
-	skel.set_bone_pose_rotation(_bone.jaw, Quaternion(Vector3.RIGHT, (SHUT + _open * 14.0) * RAD))
+	skel.set_bone_pose_rotation(_bone.jaw, Quaternion(Vector3.RIGHT, ((0.0 if real else SHUT) + _open * (11.0 if real else 14.0)) * RAD))
 	var grin := _smile - _round * 0.6
 	for s: String in ["L", "R"]:
 		var side := 1.0 if s == "L" else -1.0
-		var up := grin * (0.0078 if grin > 0.0 else 0.0060) - _open * 0.0040 + 0.0032
+		var up := grin * (0.0078 if grin > 0.0 else 0.0060) - _open * 0.0040 + (0.0 if real else 0.0032)
 		skel.set_bone_pose_position(_bone["mc" + s], _rest["mc" + s].origin + Vector3(side * (maxf(grin, 0.0) * 0.0052 - _round * 0.0070), up, _round * 0.0035 - maxf(grin, 0.0) * 0.0030))
 	if eye:
 		var e := _eyes * RAD

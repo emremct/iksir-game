@@ -16,7 +16,7 @@ static func mesh(name: String) -> Mesh:
 	if _lib.is_empty():
 		_load("res://assets/models/props.glb")
 		_load("res://assets/models/far.glb")
-		_load("res://assets/models/crowd.glb")
+		_load("res://assets/models/crowd.glb" if Actor.cartoon else "res://assets/models/real/crowd.glb")
 		_load("res://assets/models/props2006.glb")
 	return _lib.get(name)
 

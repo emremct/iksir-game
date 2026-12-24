@@ -288,7 +288,7 @@ func _rows() -> void:
 	for k in 5:
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = Props.mesh(kinds[k])
+		mm.mesh = Props.mesh(kinds[k] if Actor.cartoon else "r" + kinds[k])
 		mm.instance_count = at[k].size()
 		for i in at[k].size():
 			mm.set_instance_transform(i, at[k][i])
@@ -297,7 +297,7 @@ func _rows() -> void:
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		for i in mm.mesh.get_surface_count():
 			var name_ := mm.mesh.surface_get_material(i).resource_name
-			var m := Look.material("eye" if name_.begins_with("eye") else "actor")
+			var m := Look.material("eye" if name_.begins_with("eye") else "actor") if Actor.cartoon else Actor.cloth_of(kinds[k].trim_prefix("crowd_"), name_.get_slice(".", 0))
 			Look.apply_light([m], light)
 			mm.mesh.surface_set_material(i, m)
 			m.resource_name = name_

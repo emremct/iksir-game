@@ -5,6 +5,13 @@ extends Node3D
 const SKY := preload("res://addons/sky_3d/src/Sky3D.gd")
 const LIGHT := "res://assets/light/"
 
+## photo, bump, brightness against the old picture, wear
+## Photographed materials: picture, depth of the relief, colour, traces of use. A Vector3 keeps the colour of the photograph.
+const PHOTO := {
+	"wall": ["wall", 0.6, 0.92, 1.0], "floor": ["floor", 0.2, 2.0, 0.8], "oak": ["oak", 0.5, 1.05, 0.7], "ply": ["oak", 0.35, 0.95, 0.5],
+	"plaster": ["wall", 0.55, 0.92, 0.9], "asphalt": ["asphalt", 0.7, Vector3(1.75, 1.68, 1.58), 0.9], "pavers": ["pavers", 0.7, Vector3(1.7, 1.65, 1.6), 0.8], "cobble": ["cobble", 0.9, Vector3(1.25, 1.2, 1.2), 0.6],
+}
+var view: MeshInstance3D ## the photographed yard, seen only from inside the classroom
 var sky: WorldEnvironment
 var terrain: Node3D
 var flag: MeshInstance3D
@@ -40,6 +47,8 @@ func _ready() -> void:
 	Memories.place(Memories.SCHOOL, old)
 	Memories.rays(old)
 	Memories.curtains(old)
+	if not Actor.cartoon:
+		_build_view()
 	for c in get_children():
 		if c is Node3D and not c is StaticBody3D:
 			_school.append(c)
@@ -139,23 +148,51 @@ func _build_zone(zone: String, info: Dictionary, into: Node3D) -> void:
 			if d.tex != null and bumps.has(d.tex):
 				p.bump_tex = Look.texture(d.tex if d.tex == "cloth_n" else d.tex + "_n")
 				p.bump = bumps[d.tex]
+			if not Actor.cartoon and d.tex != null and PHOTO.has(d.tex): # photographed materials, and years of use
+				var k: Array = PHOTO[d.tex]
+				p.albedo_tex = load("res://assets/textures/real/%s.jpg" % k[0])
+				p.bump_tex = load("res://assets/textures/real/%s_n.jpg" % k[0])
+				p.bump = k[1]
+				if k[2] is Vector3:
+					tint = k[2]
+				else:
+					tint *= k[2]
+				p.worn = k[3]
+				p.wear_tex = load("res://assets/textures/real/wear.png")
+			if n in ["grass", "soilg"] and not Actor.cartoon:
+				p.albedo_tex = load("res://assets/textures/real/grass.jpg")
+				p.grid = 0.45
+				tint = Vector3(0.60, 0.70, 0.42)
 			if n == "lamp":
 				p.glow = 3.2
 			elif float(d.get("glow", 0.0)) > 0.0:
 				p.glow = float(d.glow)
 				p.glow_col = tint
+				if zone == "street" and not Actor.cartoon and n.begins_with("glow_"):
+					p.shop = 1.0
+					p.shop_tex = load("res://assets/textures/real/shops.jpg")
 			p.tint = tint
 			if zone == "street":
 				p.open_sky = 1.0
 				p.air = Vector3(0.75, 0.52, 0.50)
+				if not Actor.cartoon:
+					p.calm = 0.45
 				if n == "stone":
 					p.masonry = 1.0
+					if not Actor.cartoon:
+						p.photo = 1.0
+						p.albedo_tex = load("res://assets/textures/real/stone.jpg")
+						p.bump_tex = load("res://assets/textures/real/stone_n.jpg")
+						p.tint = Vector3(0.98, 1.02, 1.06)
 					p.tower = Look.STREET + Vector3(-5.6, 10.0, -47.6)
 			elif zone == "outside":
 				p.open_sky = 1.0
 				if n == "window_dark":
 					p.rough = 0.05
 					p.metal = 0.35
+					if not Actor.cartoon:
+						p.mirror = 1.0
+						p.shop_tex = load("res://assets/textures/real/houses.png")
 			else:
 				p.pano = load(LIGHT + "pano_%s.png" % zone)
 				p.room_min = Look.ROOMS[zone][0]
@@ -184,17 +221,24 @@ func _box(body: StaticBody3D, a: Vector3, b: Vector3) -> void:
 
 
 func _build_trees(list: Array) -> void:
-	var leaf := Look.material("leaf", {"tex": Look.texture("leaves"), "expo": 0.62})
-	var bark: Material = Props._material("bark")
+	var real := not Actor.cartoon
+	var leaf := Look.material("leaf", {"tex": Look.texture("real/crown" if real else "leaves"), "expo": 0.50 if real else 0.62, "sway": 0.6 if real else 1.0})
+	var bark: Material = Look.material("baked", {"albedo_tex": Look.texture("real/bark"), "tint": Vector3(1.5, 1.4, 1.3), "light_scale": 1.1, "expo": 0.62, "open_sky": 1.0}) if real else Props._material("bark")
+	var scan: Mesh = null
+	if real:
+		var root: Node = (load("res://assets/models/real/tree.glb") as PackedScene).instantiate()
+		scan = (root.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
+		root.free()
 	for v in 3:
 		var of := list.filter(func(t: Array) -> bool: return int(t[3]) == v)
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = Props.mesh("tree%d" % v)
+		mm.mesh = scan if real else Props.mesh("tree%d" % v)
 		mm.instance_count = of.size()
 		for i in of.size():
 			var t: Array = of[i]
-			mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, t[0] * 1.7).scaled(Vector3.ONE * t[2]), at(t[0], t[1], -0.03)))
+			var size: float = t[2] * ([1.42, 1.5, 1.34][v] if real else 1.0)
+			mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, t[0] * 1.7).scaled(Vector3(size, size * (0.94 + 0.05 * (i % 3)) if real else size, size)), at(t[0], t[1], -0.03)))
 			trees_near.append(at(t[0], t[1]))
 		var node := MultiMeshInstance3D.new()
 		node.multimesh = mm
@@ -216,6 +260,9 @@ func _build_trees(list: Array) -> void:
 
 func _build_terrain() -> void:
 	var look := {"light_tex": load(LIGHT + "ground.png"), "grass_tex": load("res://assets/terrain/ground037_alb_ht.png"), "rock_tex": load("res://assets/terrain/rock023_alb_ht.png"), "expo": 0.62, "air": Look.AIR}
+	if not Actor.cartoon:
+		look.grass_tex = load("res://assets/textures/real/grass.jpg")
+		look.photo = 1.0
 	if ClassDB.class_exists("Terrain3D"):
 		var mat: Resource = ClassDB.instantiate("Terrain3DMaterial")
 		terrain = ClassDB.instantiate("Terrain3D")
@@ -246,6 +293,22 @@ func _build_terrain() -> void:
 
 
 func _build_town() -> void:
+	if not Actor.cartoon:
+		var ring := MeshInstance3D.new()
+		var c := CylinderMesh.new()
+		c.top_radius = 62.0
+		c.bottom_radius = 62.0
+		c.height = 110.0
+		c.radial_segments = 48
+		c.rings = 1
+		c.cap_top = false
+		c.cap_bottom = false
+		ring.mesh = c
+		ring.position = Vector3(4, 40, 12)
+		ring.material_override = Look.material("houses", {"tex": load("res://assets/textures/real/houses.png"), "air": Look.AIR})
+		ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(ring)
+		return
 	var mi := MeshInstance3D.new()
 	mi.mesh = Props.mesh("town")
 	mi.material_override = Look.material("far", {"expo": 0.6, "air": Look.AIR})
@@ -264,3 +327,29 @@ func _build_flag() -> void:
 	flag.position = at(-13.5 + 1.25, -20, 7.2)
 	flag.material_override = Look.material("flag", {"tex": Look.texture("atlas")})
 	add_child(flag)
+
+
+func _build_view() -> void:
+	view = MeshInstance3D.new()
+	view.name = "View"
+	var q := QuadMesh.new()
+	q.size = Vector2(60.0, 12.0) # wide enough for looking along the wall
+	view.mesh = q
+	view.position = Vector3(0.0, 1.6, 7.75)
+	view.rotation.y = PI
+	view.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	view.material_override = Look.material("view", {"tex": load("res://assets/textures/real/yard.jpg")})
+	view.visible = false
+	add_child(view)
+
+
+func _process(_dt: float) -> void:
+	if view == null:
+		return
+	var c := get_viewport().get_camera_3d()
+	if c == null:
+		return
+	var p := c.global_position
+	var inside := p.x > -5.1 and p.x < 5.1 and p.z > -0.1 and p.z < 7.1 and p.y < 3.4
+	if view.visible != inside:
+		view.visible = inside

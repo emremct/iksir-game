@@ -43,7 +43,7 @@ Godot 4.8, Compatibility renderer. Open `project.godot`.
 
 - `scripts/story.gd` is the script of the film, chapter by chapter; each mini-game has a file of its own.
 - `web/intro` is the opening in the browser, an old computer that dials in (three.js and GSAP).
-- `art/people.py` sculpts the people in Blender; `art/motion.py` turns recorded movements into `assets/motion/clips.json`.
+- `art/real.py` builds the realistic people in Blender with MPFB (MakeHuman) and `art/crowd_real.py` the rows in the yard; `art/tree.py` and `art/backdrop.py` make the trees and the houses. `art/people.py` made the drawn people of the first versions. `art/motion.py` turns recorded movements into `assets/motion/clips.json`.
 - `art/lines.py` has every line that is spoken.
 - `art/` holds the Python and Blender scripts that make the school, the people, the baked light, the sounds and the voices.
 - `tools/export.sh` builds the browser version into `build/web`; the published copy is the `gh-pages` branch.
@@ -62,6 +62,8 @@ The school, the street, people, props, posters, cartoons, music and sound effect
 | GUT 9.7 (tests) | Butch Wesley | MIT |
 | `beige_wall_001`, `plastered_wall`, `terrazzo_tiles`, `oak_wood_planks`, `plywood`, `clean_asphalt`, `cobblestone_floor_04`, `concrete_pavers`, `fabric_pattern_07` | [Poly Haven](https://polyhaven.com) | CC0 |
 | `Ground037`, `Rock023` | [ambientCG](https://ambientcg.com) | CC0 |
+| Bodies, skins, hair and clothes of the people: [MakeHuman](http://www.makehumancommunity.org) base mesh and community asset packs, put together with the Blender add-on MPFB | MakeHuman community | CC0 |
+| `urban_courtyard_02` (houses), `tree_small_02` (trees), `medieval_blocks_05`, `cobblestone_square`, `pavement_03`, `asphalt_02`, `leafy_grass`, `painted_plaster_wall`, `terrazzo_tiles`, `oak_veneer_01`, `wood_table_worn`, `decor_shop`, `witsand_woolshop`, `warm_restaurant_night` (shop windows) | [Poly Haven](https://polyhaven.com) | CC0 |
 | Synthetic voices of the cast: Eleven v4 | [elevenlabs.io](https://elevenlabs.io) | free plan: non-commercial, with credit |
 | Universal Animation Library (walks, gestures, dances) | [Quaternius](https://quaternius.com) | CC0 |
 | three.js (opening) | three.js authors | MIT |
@@ -69,4 +71,4 @@ The school, the street, people, props, posters, cartoons, music and sound effect
 | Synthetic voices of the crowd: Piper, model `tr_TR-dfki-medium` | [Piper voices](https://huggingface.co/rhasspy/piper-voices) | CC BY-NC-SA 4.0 |
 
 Because of the voices, the recordings in `assets/voice` may be shared and changed only for non-commercial use, with credit and under the same licence.
-The voices are computer voices, not the real people.
+The voices are computer voices, not the real people. The faces are invented too: hair, glasses and clothes follow the film, but nobody is a copy of a real person.

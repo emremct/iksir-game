@@ -20,6 +20,7 @@ float height(vec2 p) {
 	float l = k == 0 ? layers.x : (k == 1 ? layers.y : (k == 2 ? layers.z : layers.w));
 	return texelFetch(_height_maps, ivec3(q - r * 128, int(l)), 0).r;
 }
+uniform float photo = 0.0;
 void vertex() {
 	vec3 v = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	float scale = MODEL_MATRIX[0][0], inv = 1.0 / scale;
@@ -40,6 +41,7 @@ void fragment() {
 	vec3 g = texture(grass_tex, wpos.xz * 0.23).rgb;
 	float big = texture(grass_tex, wpos.xz * 0.021).g * 0.6 + texture(grass_tex, wpos.xz * 0.0053).r * 0.6;
 	vec3 c = g * mix(vec3(0.30, 0.62, 0.24), vec3(0.62, 0.80, 0.34), clamp(big * 1.8 - 0.3, 0.0, 1.0));
+	if (photo > 0.5) c = g * mix(vec3(0.44, 0.54, 0.30), vec3(0.72, 0.74, 0.44), clamp(big * 1.8 - 0.3, 0.0, 1.0));
 	c = mix(texture(rock_tex, wpos.xz * 0.12).rgb * vec3(0.9, 0.82, 0.7), c, smoothstep(0.70, 0.86, n.y));
 	vec2 uv = wpos.xz / 180.0 + 0.5;
 	vec3 l = texture(light_tex, uv).rgb;
