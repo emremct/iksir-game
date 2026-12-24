@@ -1,0 +1,4 @@
+Realistic test of İksir. New here, all CC0 (free to use and share):
+- People: body, skins, clothes, shoes, brows from the MakeHuman asset packs (makehumancommunity.org): makehuman_system_assets, skins01, suits01, shoes01. The faces are invented.
+- Photo materials and the yard behind the windows from Poly Haven (polyhaven.com): terrazzo_tiles, painted_plaster_wall, oak_veneer_01, urban_courtyard_02.
+Everything else: see README.md of the project.
